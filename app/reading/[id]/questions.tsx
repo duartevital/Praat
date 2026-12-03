@@ -7,6 +7,7 @@ export function Questions({ readingId, questions }: { readingId: number; questio
   const [answers, setAnswers] = useState(() => questions.map(() => ""));
   const [grading, setGrading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const complete = answers.every((a) => a.trim());
 
   async function submit() {
     setError(null);
@@ -46,11 +47,12 @@ export function Questions({ readingId, questions }: { readingId: number; questio
       )}
       <button
         type="submit"
-        disabled={grading}
+        disabled={grading || !complete}
         className="self-start rounded-lg bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
       >
         {grading ? "Checking…" : "Check answers"}
       </button>
+      {!complete && <p className="text-sm text-zinc-500">Answer every question to check.</p>}
     </form>
   );
 }

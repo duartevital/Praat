@@ -61,7 +61,7 @@ export async function saveWord(word: z.infer<typeof Word>): Promise<{ ok: true }
   return { ok: true };
 }
 
-const Answers = z.array(z.string().max(1000));
+const Answers = z.array(z.string().trim().min(1).max(1000));
 
 const Grades = z.object({
   results: z.array(z.object({ verdict: z.enum(verdicts), feedback: z.string().min(1) })),
@@ -69,7 +69,7 @@ const Grades = z.object({
 
 export async function gradeReading(readingId: number, answers: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
   const parsed = Answers.safeParse(answers);
-  if (!parsed.success) return { ok: false, error: "Invalid answers." };
+  if (!parsed.success) return { ok: false, error: "Answer every question first." };
 
   const reading = await db.select().from(readings).where(eq(readings.id, readingId)).get();
   if (!reading) return { ok: false, error: "Reading not found." };
