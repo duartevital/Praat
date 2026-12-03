@@ -1,6 +1,6 @@
 # Phase 1: Text conversation
 
-_Last updated: 2026-12-03. Status: **active**. Steps 1 to 3 done; D5, D6 still open._
+_Last updated: 2026-12-03. Status: **active**. Steps 1 to 4 done; D5, D6 still open._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -50,9 +50,11 @@ Notes from step 2: `app/page.tsx` posts the scenario to the `startConversation` 
 Notes from step 3: the correction prompt also gets the tutor's previous message, so answers are judged in context. Only user messages can be corrected (a tutor message id gives 404). Because D1 stores nothing for a clean message, a reloaded page shows corrections only for messages that had mistakes; "✓ no mistakes" and "Correction failed" appear only live. The react-hooks lint rule rejects `Date.now()` in the component, so local message keys come from a ref counter. Checked against the real model with curl: "Ik wil graag twee broodje kopen." gave `broodje` → `broodjes` (plural after a number) and saved one row; "Ik wil graag twee bruine broodjes, alstublieft." gave no mistakes; the reloaded `/chat/1` shows the saved correction. Typecheck and lint pass. Not checked: clicking through the UI in a browser.
 
 ### 4. Mistakes review — PR 4
-- [ ] `/conversations`: list of past conversations (date, scenario, level, number of mistakes), each opens `/chat/[id]` to read or continue
-- [ ] `/mistakes`: all mistakes, newest first, grouped by conversation: original → corrected, explanation
-- [ ] Links to both from the home page
+- [x] `/conversations`: list of past conversations (date, scenario, level, number of mistakes), each opens `/chat/[id]` to read or continue
+- [x] `/mistakes`: all mistakes, newest first, grouped by conversation: original → corrected, explanation
+- [x] Links to both from the home page
+
+Notes from step 4: no model calls. `/mistakes` also shows the full message each mistake came from, for context. Dates are formatted by `lib/format.ts`. Both pages read the DB inside `<Suspense>`. Checked in the dev server against the real DB: `/conversations` lists 4 conversations with their mistake counts, and `/mistakes` shows `broodje` → `broodjes` under its conversation. Typecheck, lint and build pass.
 
 ### 5. Placement check and level — PR 5
 - [ ] `lib/prompts.ts`: `placementQuestionsPrompt()` and `placementGradePrompt(questions, answers)` (D5)
