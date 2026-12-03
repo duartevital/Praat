@@ -1,0 +1,49 @@
+# Decisions
+
+_Last updated: 2026-12-03._
+
+Living log of non-obvious choices. Newest first. Keep each entry short: what, why, alternatives rejected.
+
+Format:
+
+```
+## YYYY-MM-DD — Title
+**Decision:** ...
+**Why:** ...
+**Rejected:** ...
+```
+
+---
+
+## 2026-12-03 — No LangChain / LangGraph / LangSmith
+**Decision:** Use plain TypeScript + Vercel AI SDK. No LLM orchestration framework.
+**Why:** The AI SDK already covers model calls, streaming, structured output, tools, and audio. Our flows are single calls (context in → reply out), not multi-step graphs. Fewer layers = easier debugging and fewer breaking upgrades.
+**Rejected:** LangChain (duplicates the AI SDK), LangGraph (no multi-step agents needed), LangSmith (console logging is enough for now; AI SDK supports OpenTelemetry if we need tracing later).
+
+## 2026-12-03 — Gemini API free tier as the only provider (for now)
+**Decision:** Start with Gemini via a Google AI Studio API key on the free tier.
+**Why:** The owner has no API keys, only chat subscriptions, which can't be used by an app. The free tier needs no credit card and covers text, audio input, and TTS — every planned feature.
+**Rejected:** Pay-as-you-go keys (not needed yet), local models via Ollama (weaker Dutch, needs a GPU), routing through chat subscriptions (against provider terms, fragile).
+**Trade-offs:** rate limits; Google may use free-tier inputs to improve models.
+
+## 2026-12-03 — Vercel AI SDK for provider flexibility
+**Decision:** All model calls go through the AI SDK, in one file (`lib/ai.ts`).
+**Why:** One API for Gemini, Claude, OpenAI, etc. Adding a provider later is a package install and one line. No custom provider abstraction needed.
+
+## 2026-12-03 — Next.js + TypeScript
+**Decision:** One Next.js app (App Router) for frontend and backend.
+**Why:** One language, one service. Browser APIs for microphone/audio are available. Works on a phone browser later. Claude Code is strong with this stack.
+**Rejected:** Separate Python/.NET backend (two services for a single-user app), native mobile (much more work, not needed yet).
+
+## 2026-12-03 — SQLite + Drizzle
+**Decision:** SQLite file database with Drizzle ORM.
+**Why:** Single user, no server to run. Stores vocabulary, mistakes, conversations, results, level. Same setup as PortfolioV3.
+**Rejected:** Postgres (overkill for now). If hosted later: Turso (hosted SQLite), minimal code change.
+
+## 2026-12-03 — CEFR level as a setting, not a course structure
+**Decision:** Store the current CEFR level (A1–B2) and pass it into every prompt. Organize content by topic. No hand-built curriculum.
+**Why:** The AI generates content at the right level on demand. Building an A1→B2 course is a lot of content work with little benefit for one learner already around A2.
+
+## 2026-12-03 — Local first
+**Decision:** Run locally on the owner's machine. Hosting is a "later, if needed" item.
+**Why:** Simplest setup. Hosting (Vercel + Turso) can be added without major changes. *(Assumed — owner to confirm.)*
