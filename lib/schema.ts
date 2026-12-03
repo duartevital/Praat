@@ -4,6 +4,8 @@ export const DB_URL = "file:./data/praat.db";
 
 const levels = ["A1", "A2", "B1", "B2"] as const;
 
+export type Level = (typeof levels)[number];
+
 const createdAt = () =>
   integer("created_at", { mode: "timestamp" })
     .notNull()
