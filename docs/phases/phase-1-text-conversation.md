@@ -1,6 +1,6 @@
 # Phase 1: Text conversation
 
-_Last updated: 2026-12-03. Status: **active**. Steps 1 and 2 done; D3, D5, D6 still open._
+_Last updated: 2026-12-03. Status: **active**. Steps 1 to 3 done; D5, D6 still open._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -18,7 +18,7 @@ Rules:
 |---|---|---|---|---|
 | D1 | Schema | Three tables. `conversations` (id, scenario, level, createdAt). `messages` (id, conversationId, role `user`/`tutor`, content, createdAt). `mistakes` (id, messageId, original, corrected, explanation, createdAt): one row per mistake. A message with no mistakes has no rows and stores nothing extra. Level is copied onto the conversation so old ones keep their level after it changes | Step 1 | decided 2026-12-03: as proposed |
 | D2 | Streaming to the browser | Route returns `streamText(...).toTextStreamResponse()`; the client reads it with `fetch` and a `ReadableStream` reader into plain React state (~30 lines). No new dependency. Alternative: `useChat` from `@ai-sdk/react` (new dependency, more features than we need) | Step 2 | decided 2026-12-03: plain `fetch`, no new dependency. The route builds its own plain-text stream from `result.stream` instead of `toTextStreamResponse()`, so it can wait for the first chunk and return a clear JSON error (rate limit, overload) instead of an empty 200 |
-| D3 | How corrections are made | A separate structured call per user message: `generateText` with `Output.object` and a Zod schema (`mistakes: [{ original, corrected, explanation }]`), run alongside the streamed tutor reply. Clean data for the DB and Phase 5. Cost: 2 calls per turn instead of 1, about 60 calls for a 10-minute chat. Alternative: one call that streams the reply and appends corrections in a marked block we parse (1 call, fragile parsing) | Step 3 | open |
+| D3 | How corrections are made | A separate structured call per user message: `generateText` with `Output.object` and a Zod schema (`mistakes: [{ original, corrected, explanation }]`), run alongside the streamed tutor reply. Clean data for the DB and Phase 5. Cost: 2 calls per turn instead of 1, about 60 calls for a 10-minute chat. Alternative: one call that streams the reply and appends corrections in a marked block we parse (1 call, fragile parsing) | Step 3 | decided 2026-12-03: as proposed |
 | D4 | Scenarios | A fixed list in `lib/prompts.ts`: bakery, doctor, job interview, small talk, free chat. Each is an id, an English label and one Dutch line describing the setting for the tutor. No DB table | Step 2 | decided 2026-12-03: as proposed |
 | D5 | Placement check | 2 calls. Call 1 generates 8 short open questions (2 each at A1, A2, B1, B2) as structured output. I answer them on one page. Call 2 grades the answers and returns a suggested level with a one-line reason. I confirm, then it is saved to `settings`. Plus a plain level picker for manual override | Step 5 | open |
 | D6 | Test framework | None this phase. Model output is checked by Zod at the boundary; nothing else has logic worth a test yet. Revisit in Phase 5 (spaced repetition) | — | open |
@@ -42,10 +42,12 @@ Notes from step 1: `createdAt` is an integer timestamp (Drizzle `mode: "timestam
 Notes from step 2: `app/page.tsx` posts the scenario to the `startConversation` server action (`app/actions.ts`). `/chat/[id]` reads the DB inside `<Suspense>` (required by `cacheComponents`); an unknown id shows the 404 page. `lib/ai.ts` gained `describeAiError`, which turns a 429 into a rate-limit message. AI SDK 7 names used: `instructions` (not the deprecated `system`) and `result.stream` (not `fullStream`). Checked against the real model with curl: the opening greeting streams and is saved, a user turn returns `X-Message-Id` and both messages are saved, an unknown conversation gives 404 and a bad body gives 400. Typecheck, lint and build pass. Not checked: clicking through the UI in a browser, and a real 429.
 
 ### 3. Inline corrections — PR 3
-- [ ] `lib/prompts.ts`: `correctionPrompt(level, text)`, explanations in English, short, only real mistakes (no style nitpicks at A2)
-- [ ] `POST /api/corrections`: body `{ messageId }`. Calls `generateText` with `Output.object` and the Zod schema (D3), saves rows to `mistakes`, returns them. The client calls it as soon as the `X-Message-Id` header arrives, while the tutor reply is still streaming
-- [ ] Under each of my messages: "✓ no mistakes" or the corrected sentence with a short explanation per mistake. Reloading the page shows saved corrections
-- [ ] A failed correction call shows a small "correction failed" note, the chat continues
+- [x] `lib/prompts.ts`: `correctionInstructions(level)` and `correctionPrompt(tutorMessage, text)`, explanations in English, short, only real mistakes (no style nitpicks at A2)
+- [x] `POST /api/corrections`: body `{ messageId }`. Calls `generateText` with `Output.object` and the Zod schema (D3), saves rows to `mistakes`, returns them. The client calls it as soon as the `X-Message-Id` header arrives, while the tutor reply is still streaming
+- [x] Under each of my messages: "✓ no mistakes" or each mistake as original → corrected with a one-line explanation. Reloading the page shows saved corrections
+- [x] A failed correction call shows a small "correction failed" note, the chat continues
+
+Notes from step 3: the correction prompt also gets the tutor's previous message, so answers are judged in context. Only user messages can be corrected (a tutor message id gives 404). Because D1 stores nothing for a clean message, a reloaded page shows corrections only for messages that had mistakes; "✓ no mistakes" and "Correction failed" appear only live. The react-hooks lint rule rejects `Date.now()` in the component, so local message keys come from a ref counter. Checked against the real model with curl: "Ik wil graag twee broodje kopen." gave `broodje` → `broodjes` (plural after a number) and saved one row; "Ik wil graag twee bruine broodjes, alstublieft." gave no mistakes; the reloaded `/chat/1` shows the saved correction. Typecheck and lint pass. Not checked: clicking through the UI in a browser.
 
 ### 4. Mistakes review — PR 4
 - [ ] `/conversations`: list of past conversations (date, scenario, level, number of mistakes), each opens `/chat/[id]` to read or continue

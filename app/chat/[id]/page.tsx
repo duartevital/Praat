@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { getScenario } from "@/lib/prompts";
-import { conversations, messages } from "@/lib/schema";
-import { Chat } from "./chat";
+import { conversations, messages, mistakes } from "@/lib/schema";
+import { Chat, type Mistake } from "./chat";
 
 export default function ChatPage({ params }: PageProps<"/chat/[id]">) {
   return (
@@ -35,6 +35,14 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
     .where(eq(messages.conversationId, id))
     .orderBy(asc(messages.id));
 
+  const saved = await db
+    .select({ messageId: mistakes.messageId, original: mistakes.original, corrected: mistakes.corrected, explanation: mistakes.explanation })
+    .from(mistakes)
+    .innerJoin(messages, eq(mistakes.messageId, messages.id))
+    .where(eq(messages.conversationId, id))
+    .orderBy(asc(mistakes.id));
+  const byMessage = Map.groupBy(saved, (m) => m.messageId);
+
   const label = getScenario(conversation.scenario)?.label ?? conversation.scenario;
 
   return (
@@ -44,8 +52,17 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
       </h1>
       <Chat
         conversationId={id}
-        initialMessages={history.map((m) => ({ key: `db-${m.id}`, role: m.role, content: m.content }))}
+        initialMessages={history.map((m) => ({
+          key: `db-${m.id}`,
+          role: m.role,
+          content: m.content,
+          corrections: byMessage.get(m.id)?.map(toMistake),
+        }))}
       />
     </>
   );
+}
+
+function toMistake({ original, corrected, explanation }: Mistake): Mistake {
+  return { original, corrected, explanation };
 }
