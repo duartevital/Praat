@@ -33,7 +33,7 @@ Detail lives in `docs/plan.md`; this is the orientation.
 
 ## Current state
 
-Phase 0 (setup) active, see `docs/phases/phase-0-setup.md`: app, DB and Gemini wiring done; waiting on the first real Gemini call with the key.
+Phase 0 (setup) done: app, DB and Gemini (`gemini-3.5-flash-lite`) work end to end. Next: Phase 1 (text conversation), no phase file yet.
 
 Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:push` (apply `lib/schema.ts` to `data/praat.db`). Test route: `/api/test`.
 
