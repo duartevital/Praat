@@ -35,6 +35,8 @@ npm run dev
 
 Open http://localhost:3000, then http://localhost:3000/api/test: it should return two Dutch sentences.
 
+Pages: `/` (pick a scenario to start a conversation), `/chat/[id]` (the conversation, with corrections under each of your messages), `/conversations`, `/mistakes`, `/level` (set your level or take the placement check).
+
 Other commands: `npm run typecheck`, `npm run lint`, `npm run build`.
 
 `.env.local` is per checkout: each git worktree needs its own copy.

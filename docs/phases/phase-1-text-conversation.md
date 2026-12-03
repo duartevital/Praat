@@ -1,6 +1,6 @@
 # Phase 1: Text conversation
 
-_Last updated: 2026-12-03. Status: **active**. Steps 1 to 5 done; D6 still open; step 6 (close-out) left._
+_Last updated: 2026-12-03. Status: **done**. All steps done._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -21,7 +21,7 @@ Rules:
 | D3 | How corrections are made | A separate structured call per user message: `generateText` with `Output.object` and a Zod schema (`mistakes: [{ original, corrected, explanation }]`), run alongside the streamed tutor reply. Clean data for the DB and Phase 5. Cost: 2 calls per turn instead of 1, about 60 calls for a 10-minute chat. Alternative: one call that streams the reply and appends corrections in a marked block we parse (1 call, fragile parsing) | Step 3 | decided 2026-12-03: as proposed |
 | D4 | Scenarios | A fixed list in `lib/prompts.ts`: bakery, doctor, job interview, small talk, free chat. Each is an id, an English label and one Dutch line describing the setting for the tutor. No DB table | Step 2 | decided 2026-12-03: as proposed |
 | D5 | Placement check | 2 calls. Call 1 generates 8 short open questions (2 each at A1, A2, B1, B2) as structured output. I answer them on one page. Call 2 grades the answers and returns a suggested level with a one-line reason. I confirm, then it is saved to `settings`. Plus a plain level picker for manual override | Step 5 | decided 2026-12-03: as proposed |
-| D6 | Test framework | None this phase. Model output is checked by Zod at the boundary; nothing else has logic worth a test yet. Revisit in Phase 5 (spaced repetition) | — | open |
+| D6 | Test framework | None this phase. Model output is checked by Zod at the boundary; nothing else has logic worth a test yet. Revisit in Phase 5 (spaced repetition) | — | decided 2026-12-03: as proposed; no test framework was needed in steps 1 to 5 |
 
 ## Steps
 
@@ -65,15 +65,17 @@ Notes from step 4: no model calls. `/mistakes` also shows the full message each 
 Notes from step 5: placement and level saving are server actions in `app/level/actions.ts` (`createPlacement`, `gradePlacement`, `saveLevel`), not API routes. They return `{ ok, error }` instead of throwing, so model errors reach the UI as text. `saveLevel` calls `refresh()` from `next/cache` so the picker updates. `setLevel` in `lib/db.ts` upserts the single `settings` row. A level change applies to new conversations; old ones keep theirs (D1). Checked through a throwaway route, deleted before commit: question generation returned 8 sensible Dutch questions, 2 per level. Answers written to look like an A2 learner were graded A2 with a sensible reason. A wrong-length answer list was rejected. `setLevel` changed A2 to B1 and back. Typecheck, lint and build pass. Not checked: the flow in a browser.
 
 ### 6. Close the phase — PR 6
-- [ ] A real 10-minute conversation; check the corrections make sense and show on `/mistakes`
-- [ ] Decide whether `gemini-3.5-flash-lite` is good enough for conversation and corrections (Phase 0 note); switch the model constant if not
-- [ ] `npm run typecheck`, `npm run lint`, `npm run build` pass
-- [ ] Outcome filled in; `docs/plan.md`, `CLAUDE.md` current state and `docs/setup.md` updated; `/api/test` removed or kept (decide then)
+- [x] A real 10-minute conversation; check the corrections make sense and show on `/mistakes`
+- [x] Decide whether `gemini-3.5-flash-lite` is good enough for conversation and corrections (Phase 0 note); switch the model constant if not
+- [x] `npm run typecheck`, `npm run lint`, `npm run build` pass
+- [x] `/conversations` lists only conversations where I wrote at least one message; empty ones and greeting-only ones are hidden
+- [x] `docs/setup.md` describes the app's pages; `/api/test` kept as the quick key check that setup uses
+- [x] Outcome filled in; `docs/plan.md` and `CLAUDE.md` current state mark Phase 1 done
 
 ## Outcome
 
 | Measure | Value |
 |---|---|
-| "Done when" met | |
-| My verdict after using it | |
+| "Done when" met | Yes, 2026-12-03: confirmed by me after a 10-minute conversation, with corrections showing on `/mistakes` |
+| My verdict after using it | `gemini-3.5-flash-lite` is good enough for conversation and corrections; kept |
 | Next | Phase 2 (reading) |

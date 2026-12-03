@@ -33,7 +33,7 @@ Detail lives in `docs/plan.md`; this is the orientation.
 
 ## Current state
 
-Phase 1 (text conversation) active, see `docs/phases/phase-1-text-conversation.md`: steps 1 to 5 done (schema, streaming chat, inline corrections, `/conversations` and `/mistakes`, `/level` with placement check); step 6 (close-out) left. Phase 0 done; model is `gemini-3.5-flash-lite`.
+Phase 1 (text conversation) done: streaming chat with scenarios, inline corrections, `/conversations`, `/mistakes`, `/level` with placement check. Model is `gemini-3.5-flash-lite`. Phase 2 (reading) active: plan in `docs/phases/phase-2-reading.md`, decisions D1 to D6 waiting for approval, no step started.
 
 Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:push` (apply `lib/schema.ts` to `data/praat.db`). Test route: `/api/test`.
 
