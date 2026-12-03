@@ -22,6 +22,7 @@ export default function Home() {
         ))}
       </form>
       <nav className="flex gap-4 text-sm underline underline-offset-4">
+        <Link href="/reading">Reading</Link>
         <Link href="/conversations">Past conversations</Link>
         <Link href="/mistakes">My mistakes</Link>
         <Link href="/level">My level</Link>

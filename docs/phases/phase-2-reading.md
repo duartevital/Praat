@@ -1,6 +1,6 @@
 # Phase 2: Reading
 
-_Last updated: 2026-12-03. Status: **active**. Step 1 done._
+_Last updated: 2026-12-03. Status: **active**. Steps 1 and 2 done._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -20,8 +20,8 @@ Call budget for one reading: 1 generate + 1 per looked-up word + 1 grade. About 
 | # | Question | Proposal | Needed by | Status |
 |---|---|---|---|---|
 | D1 | Schema | Three tables. `readings` (id, topic, level, title, body, questions, createdAt): `questions` is a JSON text column holding a string array, since questions never change and are always read with their text. `reading_answers` (id, readingId, questionIndex, answer, verdict `correct`/`partly`/`wrong`, feedback, createdAt): one row per answered question. `vocabulary` (id, lemma unique, translation, example, readingId nullable, createdAt): `example` is the sentence the word was found in. No spaced-repetition columns; Phase 5 adds them | Step 1 | decided 2026-12-03: as proposed |
-| D2 | Generating a reading | One structured call (`generateText` + `Output.object`) returns `{ title, body, questions }`: a Dutch text on the topic and 3 to 5 Dutch comprehension questions about it. Length by level: A1 ~80 words, A2 ~150, B1 ~250, B2 ~350. Saved straight away, then redirect to `/reading/[id]` | Step 2 | proposed |
-| D3 | Topics | A fixed list in `lib/prompts.ts` like the Phase 1 scenarios (e.g. daily life, food, travel, work, weather, Dutch culture, news-style, a short story), each an id plus English label, plus a free-text field for my own topic. No DB table | Step 2 | proposed |
+| D2 | Generating a reading | One structured call (`generateText` + `Output.object`) returns `{ title, body, questions }`: a Dutch text on the topic and 3 to 5 Dutch comprehension questions about it. Length by level: A1 ~80 words, A2 ~150, B1 ~250, B2 ~350. Saved straight away, then redirect to `/reading/[id]` | Step 2 | decided 2026-12-03: as proposed |
+| D3 | Topics | A fixed list in `lib/prompts.ts` like the Phase 1 scenarios (e.g. daily life, food, travel, work, weather, Dutch culture, news-style, a short story), each an id plus English label, plus a free-text field for my own topic. No DB table | Step 2 | decided 2026-12-03: as proposed |
 | D4 | Tap a word | The body is split into word buttons on the client (plain regex, punctuation kept outside the button). Tapping calls `POST /api/lookup` with the word and its sentence; one structured call returns `{ lemma, translation, note }`. `note` covers context cases in one line (separable verb, part of an expression, irregular form). Result shows in a small popover with a "Save" button; saving writes to `vocabulary` with no extra call. Repeat taps on the same word reuse the result from React state. Alternative: a glossary of every word at generation time (no per-tap calls, but a much bigger output and most of it unused) | Step 3 | proposed |
 | D5 | Grading answers | I answer all questions on the page (in Dutch, English allowed at A1), then one structured call grades them together: per question `{ verdict, feedback }`, feedback in English. It grades comprehension, not grammar; obvious grammar mistakes get at most a short mention. Saved to `reading_answers`; reloading shows the graded answers. One attempt per reading; to practice again I generate a new one | Step 4 | proposed |
 | D6 | Test framework | None this phase, same as Phase 1. Model output is checked by Zod; the word splitter is a few lines of regex checked by hand. Revisit in Phase 5 | — | proposed |
@@ -35,11 +35,13 @@ Call budget for one reading: 1 generate + 1 per looked-up word + 1 grade. About 
 Notes from step 1: `questions` uses Drizzle's `mode: "json"` typed as `string[]`. `verdict` is an enum (`verdicts` in `lib/schema.ts`). Deleting a reading would keep its saved words (`readingId` set to null), but nothing deletes rows in this phase.
 
 ### 2. Generate and read a text — PR 2
-- [ ] `lib/prompts.ts`: the topic list (D3), `readingInstructions(level)` and `readingPrompt(topic)` (D2)
-- [ ] `/reading` page: topic picker plus free-text topic, and the list of past readings (date, title, topic, level)
-- [ ] Server action `createReading(topic)`: generates, validates with Zod, saves, redirects to `/reading/[id]`; returns `{ ok, error }` on failure like the Phase 1 placement actions
-- [ ] `/reading/[id]` page: title and body as plain text; unknown id shows 404
-- [ ] Link to `/reading` from the home page
+- [x] `lib/prompts.ts`: the topic list (D3), `readingInstructions(level)` and `readingPrompt(topic)` (D2)
+- [x] `/reading` page: topic picker plus free-text topic, and the list of past readings (date, title, topic, level)
+- [x] Server action `createReading(topic)`: generates, validates with Zod, saves, redirects to `/reading/[id]`; returns `{ ok, error }` on failure like the Phase 1 placement actions
+- [x] `/reading/[id]` page: title and body as plain text; unknown id shows 404
+- [x] Link to `/reading` from the home page
+
+Notes from step 2: `createReading` lives in `app/reading/actions.ts` and is used with `useActionState`, so an error comes back as text and success redirects. The topic stored is the English label or my own text. The body is split into paragraphs on blank lines. Checked through a throwaway route, deleted before commit: "Travel" at A1 gave an ~80-word text with 4 questions, saved and listed on `/reading`; an empty custom topic was rejected; `/reading/999` shows the 404 page. Typecheck and lint pass. Not checked: the form in a browser.
 
 ### 3. Words and vocabulary — PR 3
 - [ ] Word splitter and tappable body in a client component (D4)
