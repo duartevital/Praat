@@ -15,6 +15,7 @@ A personal, AI-native app to learn Dutch beyond Duolingo: reading, listening, sp
 - One user (me). Runs locally first.
 - AI generates the content. No hand-written curriculum.
 - Every phase is a valid stopping point.
+- AI only where the answer needs language understanding (writing, correcting, grading open answers). Plain code or free data first: validation, string comparison, dictionary lookups, scheduling.
 
 ## Stack
 
@@ -26,6 +27,7 @@ A personal, AI-native app to learn Dutch beyond Duolingo: reading, listening, sp
 | Speech-to-text | Gemini audio input (fallback: browser Web Speech API) |
 | Text-to-speech | Gemini TTS (fallback: browser speechSynthesis, nl-NL) |
 | Database | SQLite + Drizzle (`@libsql/client` driver) |
+| Dictionary | Wiktionary REST API (free, no key) for word lookups |
 | Styling | Tailwind |
 
 Free tier notes: rate limits apply; Google may use inputs to improve models. Don't enter work or sensitive personal data.

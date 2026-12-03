@@ -76,6 +76,7 @@ One person, spare time. The simplest thing that works wins.
 
 - **All model calls go through `lib/ai.ts`.** No provider imports anywhere else. This is what keeps switching or adding providers a one-line change.
 - **Prompts live in `lib/prompts.ts`** as plain functions (level, topic, recent mistakes in; string out). No templating library.
+- **AI only where it needs language understanding.** Validate input, compare strings, look up words (Wiktionary) and schedule reviews in plain code; never send the model something code can answer. See `docs/decisions.md`.
 - Use structured output (AI SDK 7: `generateText` with `output: Output.object({ schema })` and a Zod schema; `generateObject` is deprecated) when the app needs data back (exercises, corrections, grades). `streamText` for conversation.
 - Corrections and explanations in English; conversation and exercises in Dutch.
 - **Free tier limits:** keep calls small, never call the model in loops or on every keystroke. Before running any script that makes more than a handful of calls (seeding, batch generation), say roughly how many and wait for a go-ahead. Show rate-limit errors as a clear message in the UI, not a crash.

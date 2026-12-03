@@ -125,16 +125,16 @@ export function readingPrompt(topic: string) {
   return `Topic: ${topic}`;
 }
 
-export function lookupInstructions() {
+export function explainInstructions() {
   return [
     "You explain single Dutch words to an English-speaking learner of Dutch.",
     "You get a word and the sentence it appears in. Explain the word as it is used in that sentence.",
-    "lemma: the dictionary form. Infinitive for verbs (the full separable verb if the word is part of one, e.g. 'inpakken'), singular with 'de' or 'het' for nouns (e.g. 'de fiets'), base form for adjectives.",
+    "lemma: the dictionary form. Infinitive for verbs (the full separable verb if the word is part of one, e.g. 'inpakken'), singular for nouns, without the article, base form for adjectives.",
     "translation: a short English translation of the word in this context, a few words at most.",
-    "note: one short English sentence only when it helps (separable verb, part of a fixed expression, irregular form, false friend); otherwise an empty string.",
+    "note: one short English sentence on how the word works in this sentence (separable verb, part of a fixed expression, irregular form, false friend, or de/het for a noun).",
   ].join("\n");
 }
 
-export function lookupPrompt(word: string, sentence: string) {
+export function explainPrompt(word: string, sentence: string) {
   return `Word: ${word}\nSentence: ${sentence}`;
 }

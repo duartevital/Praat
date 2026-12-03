@@ -1,61 +1,60 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { Sense } from "@/lib/dictionary";
 import { paragraphs, sentences } from "@/lib/words";
 import { saveWord } from "../actions";
 
-type Lookup = { lemma: string; translation: string; note: string };
+type Lookup = { source: "saved" | "dictionary"; senses: Sense[] };
+
+type Explanation = { lemma: string; translation: string; note: string };
 
 type Selected = {
   word: string;
   sentence: string;
-  state: "loading" | "error" | "ready" | "saving" | "saved";
   lookup?: Lookup;
-  error?: string;
+  lookupError?: string;
+  explanation?: Explanation;
+  explaining?: boolean;
+  explainError?: string;
 };
 
 export function ReadingText({ readingId, body, savedLemmas }: { readingId: number; body: string; savedLemmas: string[] }) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [saved, setSaved] = useState(() => new Set(savedLemmas.map(bareLemma)));
-  const cache = useRef(new Map<string, Lookup>());
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const lookups = useRef(new Map<string, Lookup>());
 
-  async function open(word: string, sentence: string) {
-    const key = `${word.toLowerCase()}|${sentence}`;
-    const cached = cache.current.get(key);
-    if (cached) {
-      setSelected({ word, sentence, state: "ready", lookup: cached });
-      return;
-    }
-    setSelected({ word, sentence, state: "loading" });
-    const response = await fetch("/api/lookup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ word, sentence }),
-    }).catch(() => null);
-    const data = await response?.json().catch(() => null);
-    if (!response?.ok || !data) {
-      const error = data?.error ?? "Lookup failed.";
-      setSelected((s) => (s?.word === word && s.sentence === sentence ? { ...s, state: "error", error } : s));
-      return;
-    }
-    cache.current.set(key, data);
-    setSelected((s) => (s?.word === word && s.sentence === sentence ? { ...s, state: "ready", lookup: data } : s));
+  function update(word: string, sentence: string, change: Partial<Selected>) {
+    setSelected((s) => (s?.word === word && s.sentence === sentence ? { ...s, ...change } : s));
   }
 
-  async function save(current: Selected & { lookup: Lookup }) {
-    setSelected({ ...current, state: "saving" });
-    const result = await saveWord({
-      lemma: current.lookup.lemma,
-      translation: current.lookup.translation,
-      example: current.sentence,
-      readingId,
-    });
+  async function open(word: string, sentence: string) {
+    setSaveError(null);
+    const key = word.toLowerCase();
+    const cached = lookups.current.get(key);
+    setSelected({ word, sentence, lookup: cached });
+    if (cached) return;
+
+    const { data, error } = await post<Lookup>("/api/lookup", { word });
+    if (data) lookups.current.set(key, data);
+    update(word, sentence, data ? { lookup: data } : { lookupError: error });
+  }
+
+  async function explain(current: Selected) {
+    update(current.word, current.sentence, { explaining: true, explainError: undefined });
+    const { data, error } = await post<Explanation>("/api/explain", { word: current.word, sentence: current.sentence });
+    update(current.word, current.sentence, { explaining: false, explanation: data, explainError: error });
+  }
+
+  async function save(lemma: string, translation: string, current: Selected) {
+    setSaveError(null);
+    const result = await saveWord({ lemma, translation, example: current.sentence, readingId });
     if (!result.ok) {
-      setSelected({ ...current, state: "error", error: result.error });
+      setSaveError(result.error);
       return;
     }
-    setSaved((s) => new Set(s).add(bareLemma(current.lookup.lemma)).add(current.word.toLowerCase()));
-    setSelected({ ...current, state: "saved" });
+    setSaved((s) => new Set(s).add(bareLemma(lemma)).add(current.word.toLowerCase()));
   }
 
   return (
@@ -89,7 +88,20 @@ export function ReadingText({ readingId, body, savedLemmas }: { readingId: numbe
 
       {selected && (
         <div className="sticky bottom-4 flex items-start justify-between gap-4 rounded-lg border border-zinc-300 bg-white px-4 py-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-950">
-          <WordDetails selected={selected} onSave={save} />
+          <div className="flex flex-col gap-2">
+            <WordDetails selected={selected} saved={saved} onSave={(lemma, translation) => save(lemma, translation, selected)} />
+            {saveError && <p className="text-sm text-red-700 dark:text-red-300">{saveError}</p>}
+            {!selected.explanation && (
+              <button
+                onClick={() => explain(selected)}
+                disabled={selected.explaining}
+                className="self-start text-sm text-zinc-500 underline underline-offset-4 disabled:opacity-40"
+              >
+                {selected.explaining ? "Explaining…" : "Explain in this sentence"}
+              </button>
+            )}
+            {selected.explainError && <p className="text-sm text-red-700 dark:text-red-300">{selected.explainError}</p>}
+          </div>
           <button onClick={() => setSelected(null)} aria-label="Close" className="text-zinc-500">
             ✕
           </button>
@@ -99,31 +111,76 @@ export function ReadingText({ readingId, body, savedLemmas }: { readingId: numbe
   );
 }
 
-function WordDetails({ selected, onSave }: { selected: Selected; onSave: (s: Selected & { lookup: Lookup }) => void }) {
-  if (selected.state === "loading") return <p className="text-zinc-500">Looking up “{selected.word}”…</p>;
-  if (!selected.lookup) return <p className="text-sm text-red-700 dark:text-red-300">{selected.error}</p>;
+function WordDetails({
+  selected,
+  saved,
+  onSave,
+}: {
+  selected: Selected;
+  saved: Set<string>;
+  onSave: (lemma: string, translation: string) => void;
+}) {
+  if (selected.explanation) {
+    const e = selected.explanation;
+    return (
+      <div className="flex flex-col gap-1">
+        <Entry lemma={e.lemma} translation={e.translation} saved={saved} onSave={onSave} />
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{e.note}</p>
+      </div>
+    );
+  }
+  if (selected.lookupError) return <p className="text-sm text-red-700 dark:text-red-300">{selected.lookupError}</p>;
+  if (!selected.lookup) return <p className="text-zinc-500">Looking up “{selected.word}”…</p>;
+  if (selected.lookup.senses.length === 0) return <p className="text-zinc-500">“{selected.word}” is not in the dictionary.</p>;
 
-  const lookup = selected.lookup;
   return (
-    <div className="flex flex-col gap-1">
-      <p>
-        <span className="font-semibold">{lookup.lemma}</span> — {lookup.translation}
-      </p>
-      {lookup.note && <p className="text-sm text-zinc-600 dark:text-zinc-400">{lookup.note}</p>}
-      {selected.state === "error" && <p className="text-sm text-red-700 dark:text-red-300">{selected.error}</p>}
-      {selected.state === "saved" ? (
-        <p className="text-sm text-green-700 dark:text-green-400">Saved to vocabulary</p>
+    <ul className="flex flex-col gap-1">
+      {selected.lookup.senses.map((s, i) => (
+        <li key={i}>
+          <Entry lemma={s.lemma} partOfSpeech={s.partOfSpeech} translation={s.translation} saved={saved} onSave={onSave} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Entry({
+  lemma,
+  partOfSpeech,
+  translation,
+  saved,
+  onSave,
+}: {
+  lemma: string;
+  partOfSpeech?: string;
+  translation: string;
+  saved: Set<string>;
+  onSave: (lemma: string, translation: string) => void;
+}) {
+  return (
+    <p>
+      <span className="font-semibold">{lemma}</span>
+      {partOfSpeech && <span className="text-sm text-zinc-500"> {partOfSpeech}</span>} — {translation}{" "}
+      {saved.has(bareLemma(lemma)) ? (
+        <span className="text-sm text-green-700 dark:text-green-400">saved</span>
       ) : (
-        <button
-          onClick={() => onSave({ ...selected, lookup })}
-          disabled={selected.state === "saving"}
-          className="self-start text-sm underline underline-offset-4 disabled:opacity-40"
-        >
-          {selected.state === "saving" ? "Saving…" : "Save"}
+        <button onClick={() => onSave(lemma, translation)} className="text-sm underline underline-offset-4">
+          Save
         </button>
       )}
-    </div>
+    </p>
   );
+}
+
+async function post<T>(url: string, body: unknown): Promise<{ data?: T; error?: string }> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  const json = await response?.json().catch(() => null);
+  if (!response?.ok || !json) return { error: json?.error ?? "Request failed." };
+  return { data: json };
 }
 
 function bareLemma(lemma: string) {

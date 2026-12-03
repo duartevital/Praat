@@ -15,6 +15,16 @@ Format:
 
 ---
 
+## 2026-12-03 — AI only where it needs language understanding
+**Decision:** A model call only when the answer needs language understanding: writing texts, correcting messages, placement, grading open answers, explaining a word in context. Everything else is plain code or free data: input validation before any call, fixed opening lines, dictionary lookups, string comparison (dictation), spaced repetition.
+**Why:** Free-tier limits, speed, and deterministic results where they are possible. The first Phase 2 build called the model on empty answers and on every tapped word.
+**Rejected:** AI for everything because the app is "AI-native".
+
+## 2026-12-03 — Wiktionary for word lookups
+**Decision:** Tapping a word queries the English Wiktionary REST API (`/api/rest_v1/page/definition/{word}`), following "inflection of" links to the base form. The model is only used behind "Explain in this sentence".
+**Why:** Free, no key, instant, covers inflected forms. Only single Dutch words leave the app.
+**Rejected:** A model call per tap (slow, spends free-tier calls). A local dictionary file such as FreeDict (a data file and import script to maintain, smaller coverage). DeepL / LibreTranslate (key or self-hosting, translation not dictionary).
+
 ## 2026-12-03 — libsql as the SQLite driver
 **Decision:** Drizzle over `@libsql/client` (`drizzle-orm/libsql`), database file `data/praat.db`.
 **Why:** Pure JS on Windows, no native compile. Same `file:` URL locally, and the same client talks to Turso if we ever host.

@@ -1,41 +1,30 @@
-import { generateText, Output } from "ai";
+import { eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { z } from "zod";
-import { describeAiError, hasApiKey, model, MODEL_ID } from "@/lib/ai";
-import { lookupInstructions, lookupPrompt } from "@/lib/prompts";
+import { db } from "@/lib/db";
+import { lookupWord } from "@/lib/dictionary";
+import { vocabulary } from "@/lib/schema";
 
-const Body = z.object({
-  word: z.string().trim().min(1).max(50),
-  sentence: z.string().trim().min(1).max(1000),
-});
-
-const Lookup = z.object({
-  lemma: z.string().trim().min(1),
-  translation: z.string().trim().min(1),
-  note: z.string().trim(),
-});
+const Body = z.object({ word: z.string().trim().min(1).max(50) });
 
 export async function POST(request: Request) {
   await connection();
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return fail(400, "Invalid request.");
-  if (!hasApiKey()) {
-    return fail(500, "GOOGLE_GENERATIVE_AI_API_KEY is not set. Add it to .env.local and restart the dev server.");
+  if (!parsed.success) return Response.json({ error: "Invalid request." }, { status: 400 });
+  const word = parsed.data.word;
+
+  const saved = await db.select().from(vocabulary).where(eq(vocabulary.lemma, word.toLowerCase())).get();
+  if (saved) {
+    return Response.json({ source: "saved", senses: [{ lemma: saved.lemma, partOfSpeech: "", translation: saved.translation }] });
   }
 
-  const instructions = lookupInstructions();
-  const prompt = lookupPrompt(parsed.data.word, parsed.data.sentence);
   try {
-    const { output } = await generateText({ model, instructions, prompt, output: Output.object({ schema: Lookup }) });
-    console.log("[ai]", { model: MODEL_ID, prompt, output });
-    return Response.json(output);
+    const senses = await lookupWord(word);
+    if (process.env.NODE_ENV === "development") console.log("[dictionary]", { word, senses });
+    return Response.json({ source: "dictionary", senses });
   } catch (error) {
-    console.error("[ai]", error);
-    return fail(502, describeAiError(error));
+    console.error("[dictionary]", error);
+    return Response.json({ error: "Dictionary lookup failed. Try “Explain in this sentence”." }, { status: 502 });
   }
-}
-
-function fail(status: number, error: string) {
-  return Response.json({ error }, { status });
 }
