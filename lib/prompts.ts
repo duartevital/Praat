@@ -49,3 +49,19 @@ export function tutorSystemPrompt(level: Level, scenario: Scenario) {
 export function openingPrompt() {
   return "Start the conversation with a short greeting that fits the situation.";
 }
+
+export function correctionInstructions(level: Level) {
+  return [
+    "You check short chat messages written in Dutch by a learner.",
+    `The learner's CEFR level is ${level}.`,
+    "List only real mistakes: grammar, spelling, word order, wrong word, wrong verb form, missing article or agreement.",
+    `Ignore style preferences and choices that are acceptable at level ${level}. Ignore capitalisation and punctuation unless they change the meaning.`,
+    "For each mistake give: original (the wrong fragment, copied exactly from the message), corrected (the fixed fragment), explanation (one short sentence in English).",
+    "If the message has no mistakes, return an empty list. If the message is not in Dutch, return an empty list.",
+  ].join("\n");
+}
+
+export function correctionPrompt(tutorMessage: string | undefined, text: string) {
+  const context = tutorMessage ? `The tutor said: "${tutorMessage}"\n` : "";
+  return `${context}The learner wrote: "${text}"`;
+}
