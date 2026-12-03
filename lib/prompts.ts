@@ -65,3 +65,29 @@ export function correctionPrompt(tutorMessage: string | undefined, text: string)
   const context = tutorMessage ? `The tutor said: "${tutorMessage}"\n` : "";
   return `${context}The learner wrote: "${text}"`;
 }
+
+export function placementQuestionsPrompt() {
+  return [
+    "Write a short Dutch placement check for a learner of Dutch.",
+    "Give 8 questions: 2 at CEFR A1, 2 at A2, 2 at B1, 2 at B2, in that order.",
+    "Each question is written in Dutch and asks for a short written answer of one or two sentences, in Dutch.",
+    "Vary the topics and test grammar and vocabulary typical of each level (e.g. present tense, past tense, separable verbs, subordinate clauses, conditional, opinions).",
+    "Do not include the answers.",
+  ].join("\n");
+}
+
+export function placementGradeInstructions() {
+  return [
+    "You are a Dutch teacher placing a learner on the CEFR scale (A1, A2, B1 or B2).",
+    "You get placement questions, each tagged with its target level, and the learner's answers.",
+    "Judge grammar, vocabulary and whether the answer fits the question. Empty or English answers count as not answered.",
+    "Choose the highest level whose questions the learner answers mostly correctly. If even the A1 questions go badly, choose A1.",
+    "Give a reason of one or two short sentences in English.",
+  ].join("\n");
+}
+
+export function placementGradePrompt(items: { level: Level; question: string; answer: string }[]) {
+  return items
+    .map((item, i) => `${i + 1}. [${item.level}] ${item.question}\nAnswer: ${item.answer.trim() || "(no answer)"}`)
+    .join("\n\n");
+}
