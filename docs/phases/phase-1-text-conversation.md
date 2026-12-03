@@ -1,6 +1,6 @@
 # Phase 1: Text conversation
 
-_Last updated: 2026-12-03. Status: **active**. Plan written; D1 decided, D2 to D6 still open._
+_Last updated: 2026-12-03. Status: **active**. Step 1 (schema) done; D2 to D6 still open._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -26,8 +26,10 @@ Rules:
 ## Steps
 
 ### 1. Schema — PR 1
-- [ ] `lib/schema.ts`: `conversations`, `messages`, `mistakes` as agreed in D1
-- [ ] `npm run db:push` applies it to `data/praat.db`
+- [x] `lib/schema.ts`: `conversations`, `messages`, `mistakes` as agreed in D1
+- [x] `npm run db:push` applies it to `data/praat.db`
+
+Notes from step 1: `createdAt` is an integer timestamp (Drizzle `mode: "timestamp"`), filled in by the app. Foreign keys cascade on delete, but SQLite only enforces them with `PRAGMA foreign_keys = ON`, which we don't set; nothing deletes rows in this phase.
 
 ### 2. Streaming chat — PR 1
 - [ ] `lib/prompts.ts`: the scenario list (D4) and `tutorSystemPrompt(level, scenario)`: speak Dutch at my level, short replies, always keep the conversation going with a question, no corrections in the reply (they come from step 3)
