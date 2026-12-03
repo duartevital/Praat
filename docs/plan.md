@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-03._
 
-**Active phase: none yet. Next: Phase 0.** Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
+**Active phase: 0 (setup).** Steps: [`phases/phase-0-setup.md`](phases/phase-0-setup.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
 ## Goal
 
@@ -25,7 +25,7 @@ A personal, AI-native app to learn Dutch beyond Duolingo: reading, listening, sp
 | LLM library | Vercel AI SDK (adding Claude or another provider later = new key + one config line) |
 | Speech-to-text | Gemini audio input (fallback: browser Web Speech API) |
 | Text-to-speech | Gemini TTS (fallback: browser speechSynthesis, nl-NL) |
-| Database | SQLite + Drizzle |
+| Database | SQLite + Drizzle (`@libsql/client` driver) |
 | Styling | Tailwind |
 
 Free tier notes: rate limits apply; Google may use inputs to improve models. Don't enter work or sensitive personal data.
@@ -40,7 +40,7 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | Setup | Not started |
+| 0 | Setup | Active |
 | 1 | Text conversation | Not started |
 | 2 | Reading | Not started |
 | 3 | Listening | Not started |

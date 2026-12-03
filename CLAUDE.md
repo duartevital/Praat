@@ -27,15 +27,15 @@ Detail lives in `docs/plan.md`; this is the orientation.
 
 - **Features:** text conversation with corrections (first), reading, listening, speaking, voice conversation, then progress tracking that feeds my weak points back into exercises.
 - **Levels:** my CEFR level (A1 to B2) is a setting stored in the DB and passed into every prompt. Content is organized by topic within the level. No hand-built curriculum; the AI generates content.
-- **Stack:** one Next.js (App Router) + TypeScript app, Tailwind, SQLite via Drizzle, Gemini API on the free tier through the Vercel AI SDK. Browser Web Speech API as a free speech fallback.
+- **Stack:** one Next.js 16 (App Router) + TypeScript app, Tailwind 4, SQLite via Drizzle and `@libsql/client`, Gemini API on the free tier through the Vercel AI SDK. Browser Web Speech API as a free speech fallback.
 - **Deliberately absent:** LangChain, LangGraph, LangSmith, a separate backend, auth, a state library, a component library, hosting. See `docs/decisions.md` before adding any of these.
 - **Order of work:** Phase 0 (setup) → 1 (text conversation) → 2 (reading) → 3 (listening) → 4 (speaking + voice) → 5 (progress and adaptation). Every phase is a valid stopping point.
 
 ## Current state
 
-Docs written, no code yet. Next: Phase 0 (setup), see `docs/plan.md`.
+Phase 0 (setup) active, see `docs/phases/phase-0-setup.md`: app, DB and Gemini wiring done; waiting on the first real Gemini call with the key.
 
-Commands: none yet. Phase 0 adds them here.
+Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:push` (apply `lib/schema.ts` to `data/praat.db`). Test route: `/api/test`.
 
 Keep this section current: one or two lines on where we are, plus the build, test and run commands once they exist.
 
@@ -51,6 +51,7 @@ Keep this section current: one or two lines on where we are, plus the build, tes
 
 - Never commit to `main` and never push to `main`.
 - Work on a branch: `feat/…`, `fix/…`, `chore/…`, `plan/…`.
+- When a change gets its own worktree, create it with Orca so it shows in Orca's explorer: `orca worktree create --repo name:Praat --name <name> --base-branch main`. Not `git worktree add`.
 - After approval: commit on the branch, push the branch, open a PR against `main`. I review and merge. Do not merge PRs yourself.
 - Use the `ship-change` skill for this flow.
 
@@ -75,7 +76,7 @@ One person, spare time. The simplest thing that works wins.
 
 - **All model calls go through `lib/ai.ts`.** No provider imports anywhere else. This is what keeps switching or adding providers a one-line change.
 - **Prompts live in `lib/prompts.ts`** as plain functions (level, topic, recent mistakes in; string out). No templating library.
-- Use structured output (AI SDK `generateObject` + Zod) when the app needs data back (exercises, corrections, grades). Plain streaming for conversation.
+- Use structured output (AI SDK 7: `generateText` with `output: Output.object({ schema })` and a Zod schema; `generateObject` is deprecated) when the app needs data back (exercises, corrections, grades). `streamText` for conversation.
 - Corrections and explanations in English; conversation and exercises in Dutch.
 - **Free tier limits:** keep calls small, never call the model in loops or on every keystroke. Before running any script that makes more than a handful of calls (seeding, batch generation), say roughly how many and wait for a go-ahead. Show rate-limit errors as a clear message in the UI, not a crash.
 - Log prompts and responses to the console in development. No tracing service.
@@ -87,6 +88,8 @@ One person, spare time. The simplest thing that works wins.
 - TypeScript strict. No `any` unless there's no reasonable alternative.
 - Don't add inline comments unless absolutely necessary to understand the code. Prefer clear names and small functions; the "why" goes in the commit message or `docs/decisions.md`.
 - Server Components by default; `"use client"` only where interaction needs it.
+- Next.js 16 and AI SDK 7 differ from older versions. Before using an API you're unsure of, check the installed docs/types (`node_modules/next/dist/docs/`, `node_modules/ai/dist/*.d.ts`) and heed deprecations. `agentRules: false` in `next.config.ts` stops `next dev` from writing its own `AGENTS.md`; this file replaces it.
+- `cacheComponents` is on: a route handler or page that reads the DB, env or the model at request time must `await connection()` (from `next/server`), or it gets prerendered at build time.
 - Validate input at the boundary (request bodies, model structured output) with Zod. Trust internal code.
 
 ## Skills

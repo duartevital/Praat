@@ -15,6 +15,11 @@ Format:
 
 ---
 
+## 2026-12-03 — libsql as the SQLite driver
+**Decision:** Drizzle over `@libsql/client` (`drizzle-orm/libsql`), database file `data/praat.db`.
+**Why:** Pure JS on Windows, no native compile. Same `file:` URL locally, and the same client talks to Turso if we ever host.
+**Rejected:** `better-sqlite3` (native module; needs a prebuild or a C++ toolchain on Windows).
+
 ## 2026-12-03 — No LangChain / LangGraph / LangSmith
 **Decision:** Use plain TypeScript + Vercel AI SDK. No LLM orchestration framework.
 **Why:** The AI SDK already covers model calls, streaming, structured output, tools, and audio. Our flows are single calls (context in → reply out), not multi-step graphs. Fewer layers = easier debugging and fewer breaking upgrades.
