@@ -6,7 +6,7 @@ How to run Praat from scratch. Living document — update when steps change.
 
 ## Prerequisites
 
-- Node.js (LTS)
+- Node.js 20 or newer (built and checked on Node 26.13, npm 11.20)
 - A Gemini API key
 
 ## 1. Get a Gemini API key
@@ -27,16 +27,20 @@ Fill in `GOOGLE_GENERATIVE_AI_API_KEY`.
 
 ## 3. Install and run
 
-*Filled in during Phase 0.*
-
 ```
 npm install
-npm run db:push
+npm run db:push     # creates data/praat.db from lib/schema.ts
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000, then http://localhost:3000/api/test: it should return two Dutch sentences.
+
+Other commands: `npm run typecheck`, `npm run lint`, `npm run build`.
+
+`.env.local` is per checkout: each git worktree needs its own copy.
 
 ## Troubleshooting
 
-*Add issues and fixes here as they come up.*
+- `/api/test` returns "GOOGLE_GENERATIVE_AI_API_KEY is not set": add the key to `.env.local` and restart `npm run dev`.
+- `next dev` shows a Turbopack panic about `app/globals.css` ("node process exited … 0xc0000142"): cause unclear (seen after force-stopping and restarting dev). Stop dev, delete `.next`, start again.
+- npm 11 warns that esbuild's install script is blocked. Nothing needs it so far; ignore the warning.
