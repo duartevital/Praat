@@ -24,6 +24,7 @@ export default function Home() {
       <nav className="flex gap-4 text-sm underline underline-offset-4">
         <Link href="/conversations">Past conversations</Link>
         <Link href="/mistakes">My mistakes</Link>
+        <Link href="/level">My level</Link>
         <a href="/api/test" className="text-zinc-500">
           Test the Gemini connection
         </a>

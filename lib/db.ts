@@ -15,3 +15,10 @@ export async function getLevel() {
   const [created] = await db.insert(schema.settings).values({ id: 1 }).returning();
   return created.level;
 }
+
+export async function setLevel(level: schema.Level) {
+  await db
+    .insert(schema.settings)
+    .values({ id: 1, level })
+    .onConflictDoUpdate({ target: schema.settings.id, set: { level } });
+}
