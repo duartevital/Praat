@@ -41,6 +41,7 @@ Other commands: `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Troubleshooting
 
+- `/api/test` returns "model is currently experiencing high demand": Google-side overload on that model. Wait, or try another model in `lib/ai.ts`.
 - `/api/test` returns "GOOGLE_GENERATIVE_AI_API_KEY is not set": add the key to `.env.local` and restart `npm run dev`.
 - `next dev` shows a Turbopack panic about `app/globals.css` ("node process exited … 0xc0000142"): cause unclear (seen after force-stopping and restarting dev). Stop dev, delete `.next`, start again.
 - npm 11 warns that esbuild's install script is blocked. Nothing needs it so far; ignore the warning.

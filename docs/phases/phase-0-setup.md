@@ -1,6 +1,6 @@
 # Phase 0: Setup
 
-_Last updated: 2026-12-03. Status: **active**. Steps 1 to 4 done; step 5 waits on the Gemini key._
+_Last updated: 2026-12-03. Status: **done**. All steps done; first real Gemini call returned Dutch text._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -14,7 +14,7 @@ Rules:
 | # | Question | Proposal | Needed by | Status |
 |---|---|---|---|---|
 | D1 | SQLite driver | `@libsql/client` with `drizzle-orm/libsql`. Pure JS on Windows (no native build like `better-sqlite3`), takes the same `file:` URL, and is the Turso client if we ever host | Step 2 | decided 2026-12-03: as proposed |
-| D2 | Gemini model | `gemini-3.5-flash`, in one constant in `lib/ai.ts`. Fast and cheap; confirm it works on the free tier with the first real call | Step 3 | decided 2026-12-03: as proposed, to confirm in step 5 |
+| D2 | Gemini model | `gemini-3.5-flash`, in one constant in `lib/ai.ts`. Fast and cheap; confirm it works on the free tier with the first real call | Step 3 | decided 2026-12-03: changed to `gemini-3.5-flash-lite` in step 5 (`gemini-3.5-flash` was overloaded on every try) |
 | D3 | Structured output API | AI SDK 7 deprecates `generateObject`; use `generateText` with `output: Output.object({ schema })`. `CLAUDE.md` rule 5 updated | Step 3 | decided 2026-12-03 |
 | D4 | Folder layout | No `src/`: `app/`, `lib/` at the root, as in `CLAUDE.md` | Step 1 | decided 2026-12-03 |
 
@@ -41,13 +41,15 @@ Notes from step 1: Next 16.5, React 19.3, Tailwind 4.3 (via `@tailwindcss/turbop
 - [x] `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:push` pass
 - [x] Commands filled in `CLAUDE.md` and `docs/setup.md`; `docs/plan.md` marks Phase 0 active
 
-### 5. First real call (needs your key)
-- [ ] You put `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local` in this worktree
-- [ ] `npm run dev`, open `/api/test`: Dutch text comes back. Confirms D2
+### 5. First real call — PR 2
+- [x] You put `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local`
+- [x] `npm run dev`, open `/api/test`: Dutch text comes back. Confirms D2
+
+Notes from step 5: `gemini-3.5-flash` accepted the key but answered "model is currently experiencing high demand" on 6 of 6 calls (two route calls, 3 SDK retries each). `gemini-2.5-flash` is "no longer available to new users". `gemini-3.5-flash-lite` answered at once; `/api/test` returned 200 in 4.5 s: "Wat leuk dat je Nederlands leert! Veel succes en tot snel!". If quality turns out too low for conversation in Phase 1, retry `gemini-3.5-flash` then.
 
 ## Outcome
 
 | Measure | Value |
 |---|---|
-| "Done when" met | |
+| "Done when" met | Yes, 2026-12-03: `npm run dev` works and `/api/test` returns Gemini Dutch text |
 | Next | Phase 1 (text conversation) |
