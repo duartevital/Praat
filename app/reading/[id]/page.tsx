@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { readings } from "@/lib/schema";
+import { readings, vocabulary } from "@/lib/schema";
+import { ReadingText } from "./reading-text";
 
 export default function ReadingTextPage({ params }: PageProps<"/reading/[id]">) {
   return (
@@ -27,23 +28,15 @@ async function Reading({ params }: { params: Promise<{ id: string }> }) {
   const reading = await db.select().from(readings).where(eq(readings.id, id)).get();
   if (!reading) notFound();
 
+  const saved = await db.select({ lemma: vocabulary.lemma }).from(vocabulary);
+
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">
         {reading.title} <span className="text-base font-normal text-zinc-500">· {reading.level}</span>
       </h1>
-      <article className="flex flex-col gap-4 text-lg leading-relaxed">
-        {paragraphs(reading.body).map((p, i) => (
-          <p key={i}>{p}</p>
-        ))}
-      </article>
+      <p className="text-sm text-zinc-500">Tap a word for its translation.</p>
+      <ReadingText readingId={reading.id} body={reading.body} savedLemmas={saved.map((w) => w.lemma)} />
     </>
   );
-}
-
-function paragraphs(body: string) {
-  return body
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
 }
