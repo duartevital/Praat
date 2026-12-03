@@ -1,0 +1,69 @@
+# Phase 1: Text conversation
+
+_Last updated: 2026-12-03. Status: **active**. Plan written; D1 decided, D2 to D6 still open._
+
+Goal and "done when" are in `docs/plan.md`. This file holds the steps.
+
+Rules:
+- Each PR leaves the app usable. Stopping after any PR is fine.
+- All prompts in `lib/prompts.ts`, all model calls through `lib/ai.ts`. The level always comes from `getLevel()`.
+- Conversation in Dutch; corrections and explanations in English.
+- Every route or page that reads the DB or calls the model starts with `await connection()`.
+- A model error (rate limit, overload, missing key) shows as a clear message in the chat, never a crash or a blank reply.
+- No new dependencies unless a decision below names one.
+
+## Open decisions
+
+| # | Question | Proposal | Needed by | Status |
+|---|---|---|---|---|
+| D1 | Schema | Three tables. `conversations` (id, scenario, level, createdAt). `messages` (id, conversationId, role `user`/`tutor`, content, createdAt). `mistakes` (id, messageId, original, corrected, explanation, createdAt): one row per mistake. A message with no mistakes has no rows and stores nothing extra. Level is copied onto the conversation so old ones keep their level after it changes | Step 1 | decided 2026-12-03: as proposed |
+| D2 | Streaming to the browser | Route returns `streamText(...).toTextStreamResponse()`; the client reads it with `fetch` and a `ReadableStream` reader into plain React state (~30 lines). No new dependency. Alternative: `useChat` from `@ai-sdk/react` (new dependency, more features than we need) | Step 2 | open |
+| D3 | How corrections are made | A separate structured call per user message: `generateText` with `Output.object` and a Zod schema (`mistakes: [{ original, corrected, explanation }]`), run alongside the streamed tutor reply. Clean data for the DB and Phase 5. Cost: 2 calls per turn instead of 1, about 60 calls for a 10-minute chat. Alternative: one call that streams the reply and appends corrections in a marked block we parse (1 call, fragile parsing) | Step 3 | open |
+| D4 | Scenarios | A fixed list in `lib/prompts.ts`: bakery, doctor, job interview, small talk, free chat. Each is an id, an English label and one Dutch line describing the setting for the tutor. No DB table | Step 2 | open |
+| D5 | Placement check | 2 calls. Call 1 generates 8 short open questions (2 each at A1, A2, B1, B2) as structured output. I answer them on one page. Call 2 grades the answers and returns a suggested level with a one-line reason. I confirm, then it is saved to `settings`. Plus a plain level picker for manual override | Step 5 | open |
+| D6 | Test framework | None this phase. Model output is checked by Zod at the boundary; nothing else has logic worth a test yet. Revisit in Phase 5 (spaced repetition) | — | open |
+
+## Steps
+
+### 1. Schema — PR 1
+- [ ] `lib/schema.ts`: `conversations`, `messages`, `mistakes` as agreed in D1
+- [ ] `npm run db:push` applies it to `data/praat.db`
+
+### 2. Streaming chat — PR 1
+- [ ] `lib/prompts.ts`: the scenario list (D4) and `tutorSystemPrompt(level, scenario)`: speak Dutch at my level, short replies, always keep the conversation going with a question, no corrections in the reply (they come from step 3)
+- [ ] Home page: pick a scenario → server action creates a conversation and redirects to `/chat/[id]`
+- [ ] `/chat/[id]` page: loads the conversation and its messages from the DB, renders a client chat component
+- [ ] `POST /api/chat`: body `{ conversationId, text? }` validated with Zod. Saves my message, loads the history, streams the tutor reply with `streamText(...).toTextStreamResponse()`, saves the reply when the stream finishes (`onFinish`). The saved message id goes back in an `X-Message-Id` header (used by step 3). Without `text` on an empty conversation, the tutor opens with a greeting that fits the scenario
+- [ ] Chat component: message list, input, streaming tutor reply; error message in the chat on failure
+- [ ] Console logging of prompt and response in development, as in `/api/test`
+
+### 3. Inline corrections — PR 2
+- [ ] `lib/prompts.ts`: `correctionPrompt(level, text)`, explanations in English, short, only real mistakes (no style nitpicks at A2)
+- [ ] `POST /api/corrections`: body `{ messageId }`. Calls `generateText` with `Output.object` and the Zod schema (D3), saves rows to `mistakes`, returns them. The client calls it as soon as the `X-Message-Id` header arrives, while the tutor reply is still streaming
+- [ ] Under each of my messages: "✓ no mistakes" or the corrected sentence with a short explanation per mistake. Reloading the page shows saved corrections
+- [ ] A failed correction call shows a small "correction failed" note, the chat continues
+
+### 4. Mistakes review — PR 3
+- [ ] `/conversations`: list of past conversations (date, scenario, level, number of mistakes), each opens `/chat/[id]` to read or continue
+- [ ] `/mistakes`: all mistakes, newest first, grouped by conversation: original → corrected, explanation
+- [ ] Links to both from the home page
+
+### 5. Placement check and level — PR 4
+- [ ] `lib/prompts.ts`: `placementQuestionsPrompt()` and `placementGradePrompt(questions, answers)` (D5)
+- [ ] `/level` page: current level, manual picker (A1 to B2), and a "take the placement check" flow
+- [ ] Placement: generate questions → I answer → graded → suggested level shown with reason → I confirm → saved to `settings`
+- [ ] Clear error message if either call fails; nothing saved on failure
+
+### 6. Close the phase — PR 5
+- [ ] A real 10-minute conversation; check the corrections make sense and show on `/mistakes`
+- [ ] Decide whether `gemini-3.5-flash-lite` is good enough for conversation and corrections (Phase 0 note); switch the model constant if not
+- [ ] `npm run typecheck`, `npm run lint`, `npm run build` pass
+- [ ] Outcome filled in; `docs/plan.md`, `CLAUDE.md` current state and `docs/setup.md` updated; `/api/test` removed or kept (decide then)
+
+## Outcome
+
+| Measure | Value |
+|---|---|
+| "Done when" met | |
+| My verdict after using it | |
+| Next | Phase 2 (reading) |

@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-03._
 
-**Active phase: none. Next: Phase 1 (text conversation).** Phase 0 is done: [`phases/phase-0-setup.md`](phases/phase-0-setup.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
+**Active phase: 1 (text conversation).** Steps: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
 ## Goal
 
@@ -41,7 +41,7 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 | # | Phase | Status |
 |---|---|---|
 | 0 | Setup | Done |
-| 1 | Text conversation | Not started |
+| 1 | Text conversation | Active |
 | 2 | Reading | Not started |
 | 3 | Listening | Not started |
 | 4 | Speaking + voice conversation | Not started |
