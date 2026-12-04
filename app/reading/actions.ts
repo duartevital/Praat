@@ -6,7 +6,7 @@ import { z } from "zod";
 import { describeAiError, hasApiKey, model, MODEL_ID } from "@/lib/ai";
 import { db, getLevel } from "@/lib/db";
 import { readingInstructions, readingPrompt } from "@/lib/prompts";
-import { readings } from "@/lib/schema";
+import { readings, vocabulary } from "@/lib/schema";
 
 const Reading = z.object({
   title: z.string().min(1),
@@ -43,4 +43,18 @@ export async function createReading(_prev: CreateReadingState, formData: FormDat
     return { error: describeAiError(error) };
   }
   redirect(`/reading/${id}`);
+}
+
+const Word = z.object({
+  lemma: z.string().trim().min(1).max(100),
+  translation: z.string().trim().min(1).max(200),
+  example: z.string().trim().min(1).max(1000),
+  readingId: z.number().int().positive(),
+});
+
+export async function saveWord(word: z.infer<typeof Word>): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parsed = Word.safeParse(word);
+  if (!parsed.success) return { ok: false, error: "Invalid word." };
+  await db.insert(vocabulary).values(parsed.data).onConflictDoNothing({ target: vocabulary.lemma });
+  return { ok: true };
 }
