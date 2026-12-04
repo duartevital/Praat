@@ -4,12 +4,12 @@ import { connection } from "next/server";
 import { z } from "zod";
 import { describeAiError, hasApiKey, model, MODEL_ID } from "@/lib/ai";
 import { db } from "@/lib/db";
-import { getScenario, openingPrompt, tutorSystemPrompt } from "@/lib/prompts";
+import { getScenario, tutorSystemPrompt } from "@/lib/prompts";
 import { conversations, messages } from "@/lib/schema";
 
 const Body = z.object({
   conversationId: z.number().int().positive(),
-  text: z.string().trim().min(1).max(2000).optional(),
+  text: z.string().trim().min(1).max(2000),
 });
 
 type Parts = AsyncIterator<TextStreamPart<ToolSet>>;
@@ -33,27 +33,22 @@ export async function POST(request: Request) {
   const scenario = conversation && getScenario(conversation.scenario);
   if (!conversation || !scenario) return fail(404, "Conversation not found.");
 
-  let userMessageId: number | undefined;
-  if (text) {
-    const [saved] = await db
-      .insert(messages)
-      .values({ conversationId, role: "user", content: text })
-      .returning({ id: messages.id });
-    userMessageId = saved.id;
-  }
+  const [userMessage] = await db
+    .insert(messages)
+    .values({ conversationId, role: "user", content: text })
+    .returning({ id: messages.id });
 
   const history = await db
     .select({ role: messages.role, content: messages.content })
     .from(messages)
     .where(eq(messages.conversationId, conversationId))
     .orderBy(asc(messages.id));
-  if (!text && history.length > 0) return fail(400, "Nothing to send.");
 
   const instructions = tutorSystemPrompt(conversation.level, scenario);
   const result = streamText({
     model,
     instructions,
-    ...(history.length > 0 ? { messages: history.map(toModelMessage) } : { prompt: openingPrompt() }),
+    messages: history.map(toModelMessage),
   });
 
   const parts: Parts = result.stream[Symbol.asyncIterator]();
@@ -92,9 +87,9 @@ export async function POST(request: Request) {
     }
   }
 
-  const headers: Record<string, string> = { "Content-Type": "text/plain; charset=utf-8" };
-  if (userMessageId) headers["X-Message-Id"] = String(userMessageId);
-  return new Response(body, { headers });
+  return new Response(body, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "X-Message-Id": String(userMessage.id) },
+  });
 }
 
 async function firstText(parts: Parts) {

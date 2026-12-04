@@ -5,26 +5,31 @@ export const scenarios = [
     id: "bakery",
     label: "At the bakery",
     setting: "Je werkt in een Nederlandse bakkerij. Ik ben een klant die iets wil kopen.",
+    opening: "Goedemorgen! Wat mag het zijn?",
   },
   {
     id: "doctor",
     label: "At the doctor",
     setting: "Je bent huisarts. Ik ben een patiënt die op het spreekuur komt met een klacht.",
+    opening: "Goedemiddag, kom binnen. Wat kan ik voor u doen?",
   },
   {
     id: "job-interview",
     label: "Job interview",
     setting: "Je bent een recruiter en je interviewt mij voor een baan.",
+    opening: "Goedendag, welkom! Fijn dat u er bent. Kunt u iets over uzelf vertellen?",
   },
   {
     id: "small-talk",
     label: "Small talk",
     setting: "Je bent een buurman of collega en we maken een praatje.",
+    opening: "Hoi! Hoe gaat het met je?",
   },
   {
     id: "free",
     label: "Free chat",
     setting: "Je bent een vriendelijke gesprekspartner. We praten over wat ik wil.",
+    opening: "Hallo! Waar wil je vandaag over praten?",
   },
 ] as const;
 
@@ -44,10 +49,6 @@ export function tutorSystemPrompt(level: Level, scenario: Scenario) {
     "Do not correct the learner's mistakes and do not explain grammar; corrections are handled elsewhere.",
     "If the learner writes in English or seems stuck, help briefly in simple Dutch and carry on.",
   ].join("\n");
-}
-
-export function openingPrompt() {
-  return "Start the conversation with a short greeting that fits the situation.";
 }
 
 export function correctionInstructions(level: Level) {

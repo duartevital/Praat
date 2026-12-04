@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { db, getLevel } from "@/lib/db";
 import { getScenario } from "@/lib/prompts";
-import { conversations } from "@/lib/schema";
+import { conversations, messages } from "@/lib/schema";
 
 export async function startConversation(formData: FormData) {
   const scenario = getScenario(String(formData.get("scenario")));
@@ -14,6 +14,7 @@ export async function startConversation(formData: FormData) {
     .insert(conversations)
     .values({ scenario: scenario.id, level })
     .returning({ id: conversations.id });
+  await db.insert(messages).values({ conversationId: conversation.id, role: "tutor", content: scenario.opening });
 
   redirect(`/chat/${conversation.id}`);
 }

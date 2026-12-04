@@ -13,16 +13,15 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const opened = useRef(false);
   const localKeys = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
 
-  async function send(text?: string) {
+  async function send(text: string) {
     setBusy(true);
     setError(null);
     const userKey = `local-${++localKeys.current}`;
     const tutorKey = `local-${++localKeys.current}`;
-    if (text) setMessages((m) => [...m, { key: userKey, role: "user", content: text }]);
+    setMessages((m) => [...m, { key: userKey, role: "user", content: text }]);
 
     try {
       const response = await fetch("/api/chat", {
@@ -69,13 +68,6 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
   }
 
   useEffect(() => {
-    if (opened.current || initialMessages.length > 0) return;
-    opened.current = true;
-    void send();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
@@ -109,11 +101,6 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
       {error && (
         <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
           {error}
-          {messages.length === 0 && (
-            <button onClick={() => void send()} className="ml-2 underline underline-offset-4">
-              Try again
-            </button>
-          )}
         </div>
       )}
 
@@ -124,7 +111,7 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Typ je antwoord…"
-          disabled={busy || messages.length === 0}
+          disabled={busy}
           autoFocus
           className="flex-1 rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
         />
