@@ -1,6 +1,6 @@
 # Phase 2: Reading
 
-_Last updated: 2026-12-03. Status: **planned**. Decisions D1 to D6 waiting for approval; no step started._
+_Last updated: 2026-12-03. Status: **active**. Step 1 done._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -19,7 +19,7 @@ Call budget for one reading: 1 generate + 1 per looked-up word + 1 grade. About 
 
 | # | Question | Proposal | Needed by | Status |
 |---|---|---|---|---|
-| D1 | Schema | Three tables. `readings` (id, topic, level, title, body, questions, createdAt): `questions` is a JSON text column holding a string array, since questions never change and are always read with their text. `reading_answers` (id, readingId, questionIndex, answer, verdict `correct`/`partly`/`wrong`, feedback, createdAt): one row per answered question. `vocabulary` (id, lemma unique, translation, example, readingId nullable, createdAt): `example` is the sentence the word was found in. No spaced-repetition columns; Phase 5 adds them | Step 1 | proposed |
+| D1 | Schema | Three tables. `readings` (id, topic, level, title, body, questions, createdAt): `questions` is a JSON text column holding a string array, since questions never change and are always read with their text. `reading_answers` (id, readingId, questionIndex, answer, verdict `correct`/`partly`/`wrong`, feedback, createdAt): one row per answered question. `vocabulary` (id, lemma unique, translation, example, readingId nullable, createdAt): `example` is the sentence the word was found in. No spaced-repetition columns; Phase 5 adds them | Step 1 | decided 2026-12-03: as proposed |
 | D2 | Generating a reading | One structured call (`generateText` + `Output.object`) returns `{ title, body, questions }`: a Dutch text on the topic and 3 to 5 Dutch comprehension questions about it. Length by level: A1 ~80 words, A2 ~150, B1 ~250, B2 ~350. Saved straight away, then redirect to `/reading/[id]` | Step 2 | proposed |
 | D3 | Topics | A fixed list in `lib/prompts.ts` like the Phase 1 scenarios (e.g. daily life, food, travel, work, weather, Dutch culture, news-style, a short story), each an id plus English label, plus a free-text field for my own topic. No DB table | Step 2 | proposed |
 | D4 | Tap a word | The body is split into word buttons on the client (plain regex, punctuation kept outside the button). Tapping calls `POST /api/lookup` with the word and its sentence; one structured call returns `{ lemma, translation, note }`. `note` covers context cases in one line (separable verb, part of an expression, irregular form). Result shows in a small popover with a "Save" button; saving writes to `vocabulary` with no extra call. Repeat taps on the same word reuse the result from React state. Alternative: a glossary of every word at generation time (no per-tap calls, but a much bigger output and most of it unused) | Step 3 | proposed |
@@ -29,8 +29,10 @@ Call budget for one reading: 1 generate + 1 per looked-up word + 1 grade. About 
 ## Steps
 
 ### 1. Schema — PR 1
-- [ ] `lib/schema.ts`: `readings`, `reading_answers`, `vocabulary` as agreed in D1
-- [ ] `npm run db:push` applies it to `data/praat.db`
+- [x] `lib/schema.ts`: `readings`, `reading_answers`, `vocabulary` as agreed in D1
+- [x] `npm run db:push` applies it to `data/praat.db`
+
+Notes from step 1: `questions` uses Drizzle's `mode: "json"` typed as `string[]`. `verdict` is an enum (`verdicts` in `lib/schema.ts`). Deleting a reading would keep its saved words (`readingId` set to null), but nothing deletes rows in this phase.
 
 ### 2. Generate and read a text — PR 2
 - [ ] `lib/prompts.ts`: the topic list (D3), `readingInstructions(level)` and `readingPrompt(topic)` (D2)

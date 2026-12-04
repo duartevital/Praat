@@ -43,3 +43,38 @@ export const mistakes = sqliteTable("mistakes", {
   explanation: text("explanation").notNull(),
   createdAt: createdAt(),
 });
+
+export const verdicts = ["correct", "partly", "wrong"] as const;
+
+export type Verdict = (typeof verdicts)[number];
+
+export const readings = sqliteTable("readings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  topic: text("topic").notNull(),
+  level: text("level", { enum: levels }).notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  questions: text("questions", { mode: "json" }).$type<string[]>().notNull(),
+  createdAt: createdAt(),
+});
+
+export const readingAnswers = sqliteTable("reading_answers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  readingId: integer("reading_id")
+    .notNull()
+    .references(() => readings.id, { onDelete: "cascade" }),
+  questionIndex: integer("question_index").notNull(),
+  answer: text("answer").notNull(),
+  verdict: text("verdict", { enum: verdicts }).notNull(),
+  feedback: text("feedback").notNull(),
+  createdAt: createdAt(),
+});
+
+export const vocabulary = sqliteTable("vocabulary", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  lemma: text("lemma").notNull().unique(),
+  translation: text("translation").notNull(),
+  example: text("example").notNull(),
+  readingId: integer("reading_id").references(() => readings.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+});
