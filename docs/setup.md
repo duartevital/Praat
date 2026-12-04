@@ -8,6 +8,7 @@ How to run Praat from scratch. Living document — update when steps change.
 
 - Node.js 20 or newer (built and checked on Node 26.13, npm 11.20)
 - A Gemini API key
+- Optional, for agent UI checks: `npm install -g @playwright/cli@latest` (uses the installed Chrome). Its skill is already in `.claude/skills/playwright-cli`.
 
 ## 1. Get a Gemini API key
 
