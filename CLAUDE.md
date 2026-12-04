@@ -97,3 +97,5 @@ One person, spare time. The simplest thing that works wins.
 
 - `update-plan`: how to change the living docs and keep them consistent.
 - `ship-change`: branch → approval → commit → PR.
+- `playwright-cli`: drive the running app in a browser (snapshot, click, screenshot) to see UI changes before calling them done. Needs the global `playwright-cli` (see `docs/setup.md`).
+- `web-design-guidelines`: audit UI files against Vercel's Web Interface Guidelines (vendored, pinned). A checklist, not law: where it conflicts with this file (e.g. it suggests `nuqs`; we have no state library), this file wins.
