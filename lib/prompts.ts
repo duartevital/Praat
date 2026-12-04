@@ -91,3 +91,36 @@ export function placementGradePrompt(items: { level: Level; question: string; an
     .map((item, i) => `${i + 1}. [${item.level}] ${item.question}\nAnswer: ${item.answer.trim() || "(no answer)"}`)
     .join("\n\n");
 }
+
+export const readingTopics = [
+  "Daily life",
+  "Food and cooking",
+  "Travel",
+  "Work",
+  "Weather and seasons",
+  "Dutch culture",
+  "A short news item",
+  "A short story",
+] as const;
+
+const readingLength: Record<Level, string> = {
+  A1: "about 80 words",
+  A2: "about 150 words",
+  B1: "about 250 words",
+  B2: "about 350 words",
+};
+
+export function readingInstructions(level: Level) {
+  return [
+    "You write short Dutch reading texts for a learner of Dutch.",
+    `The learner's CEFR level is ${level}. Use vocabulary and grammar that fit this level; a few slightly harder words are fine.`,
+    `The text is ${readingLength[level]} long, written in natural Dutch, in short paragraphs separated by a blank line.`,
+    "Give the text a short Dutch title.",
+    "Then write 3 to 5 comprehension questions in Dutch about the text, in the order the answers appear. Each can be answered in one sentence from the text.",
+    "Do not include the answers.",
+  ].join("\n");
+}
+
+export function readingPrompt(topic: string) {
+  return `Topic: ${topic}`;
+}
