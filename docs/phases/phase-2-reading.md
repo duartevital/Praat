@@ -1,6 +1,6 @@
 # Phase 2: Reading
 
-_Last updated: 2026-12-03. Status: **active**. Steps 1 to 4 done; step 5 (close-out) needs my real use._
+_Last updated: 2026-12-03. Status: **active**. Steps 1 to 4 done; step 5 waits for my real use and model verdict._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -24,7 +24,7 @@ Call budget for one reading: 1 generate + 1 per looked-up word + 1 grade. About 
 | D3 | Topics | A fixed list in `lib/prompts.ts` like the Phase 1 scenarios (e.g. daily life, food, travel, work, weather, Dutch culture, news-style, a short story), each an id plus English label, plus a free-text field for my own topic. No DB table | Step 2 | decided 2026-12-03: as proposed |
 | D4 | Tap a word | The body is split into word buttons on the client (plain regex, punctuation kept outside the button). Tapping calls `POST /api/lookup` with the word: a word already in `vocabulary` returns its saved translation, otherwise the free Wiktionary REST API (no key) gives the meanings, following "inflection of" / "plural of" to the base form. No model call. Each meaning shows in a panel stuck to the bottom of the screen with its own "Save". An "Explain in this sentence" button calls `POST /api/explain` (word + sentence, one structured call returning `{ lemma, translation, note }`) for what a dictionary can't do: separable verbs, expressions, de/het. Saving writes to `vocabulary` with no extra call. Repeat taps reuse the result from React state | Step 3 | decided 2026-12-03: dictionary first, AI only on "Explain"; replaces a model call on every tap, since most words don't need one |
 | D5 | Grading answers | I answer all questions on the page (in Dutch, English allowed at A1), then one structured call grades them together: per question `{ verdict, feedback }`, feedback in English. It grades comprehension, not grammar; obvious grammar mistakes get at most a short mention. Saved to `reading_answers`; reloading shows the graded answers. One attempt per reading; to practice again I generate a new one | Step 4 | decided 2026-12-03: as proposed |
-| D6 | Test framework | None this phase, same as Phase 1. Model output is checked by Zod; the word splitter is a few lines of regex checked by hand. Revisit in Phase 5 | — | proposed |
+| D6 | Test framework | None this phase, same as Phase 1. Model output is checked by Zod; the word splitter is a few lines of regex checked by hand. Revisit in Phase 5 | — | decided 2026-12-03: as proposed; no test framework was needed in steps 1 to 4 |
 
 ## Steps
 
@@ -66,8 +66,8 @@ Notes from step 4: `gradeReading` is in `app/reading/actions.ts`, returns `{ ok,
 ### 5. Close the phase — PR 5
 - [ ] A few real readings at my level; check texts are the right difficulty, lookups are right in context, grading is fair
 - [ ] Decide whether `gemini-3.5-flash-lite` is good enough for texts and grading; switch the model constant if not
-- [ ] `npm run typecheck`, `npm run lint`, `npm run build` pass
-- [ ] `docs/setup.md` lists the new pages
+- [x] `npm run typecheck`, `npm run lint`, `npm run build` pass
+- [x] `docs/setup.md` lists the new pages
 - [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` current state mark Phase 2 done
 
 ## Outcome
