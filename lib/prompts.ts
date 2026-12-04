@@ -138,3 +138,21 @@ export function explainInstructions() {
 export function explainPrompt(word: string, sentence: string) {
   return `Word: ${word}\nSentence: ${sentence}`;
 }
+
+export function gradeReadingInstructions(level: Level) {
+  return [
+    "You grade a learner's answers to comprehension questions about a Dutch text.",
+    `The learner's CEFR level is ${level}. Answers are usually in Dutch${level === "A1" ? "; English answers are fine at A1" : ""}.`,
+    "Grade understanding of the text, not grammar or spelling. An answer with mistakes that shows the right understanding is correct.",
+    "verdict: 'correct' if the answer matches the text, 'partly' if it is incomplete or partly right, 'wrong' if it is wrong, off-topic or empty.",
+    "feedback: one or two short sentences in English. For partly or wrong, say what the text actually says. You may briefly mention one obvious grammar mistake.",
+    "Return one result per question, in the same order.",
+  ].join("\n");
+}
+
+export function gradeReadingPrompt(body: string, items: { question: string; answer: string }[]) {
+  const answers = items
+    .map((item, i) => `${i + 1}. ${item.question}\nAnswer: ${item.answer.trim() || "(no answer)"}`)
+    .join("\n\n");
+  return `Text:\n${body}\n\nQuestions and answers:\n${answers}`;
+}

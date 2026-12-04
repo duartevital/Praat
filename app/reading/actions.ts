@@ -1,12 +1,14 @@
 "use server";
 
 import { generateText, Output } from "ai";
+import { eq } from "drizzle-orm";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { describeAiError, hasApiKey, model, MODEL_ID } from "@/lib/ai";
 import { db, getLevel } from "@/lib/db";
-import { readingInstructions, readingPrompt } from "@/lib/prompts";
-import { readings, vocabulary } from "@/lib/schema";
+import { gradeReadingInstructions, gradeReadingPrompt, readingInstructions, readingPrompt } from "@/lib/prompts";
+import { readingAnswers, readings, verdicts, vocabulary } from "@/lib/schema";
 
 const Reading = z.object({
   title: z.string().min(1),
@@ -56,5 +58,40 @@ export async function saveWord(word: z.infer<typeof Word>): Promise<{ ok: true }
   const parsed = Word.safeParse(word);
   if (!parsed.success) return { ok: false, error: "Invalid word." };
   await db.insert(vocabulary).values(parsed.data).onConflictDoNothing({ target: vocabulary.lemma });
+  return { ok: true };
+}
+
+const Answers = z.array(z.string().trim().min(1).max(1000));
+
+const Grades = z.object({
+  results: z.array(z.object({ verdict: z.enum(verdicts), feedback: z.string().min(1) })),
+});
+
+export async function gradeReading(readingId: number, answers: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parsed = Answers.safeParse(answers);
+  if (!parsed.success) return { ok: false, error: "Answer every question first." };
+
+  const reading = await db.select().from(readings).where(eq(readings.id, readingId)).get();
+  if (!reading) return { ok: false, error: "Reading not found." };
+  if (parsed.data.length !== reading.questions.length) return { ok: false, error: "Answer every question." };
+  const graded = await db.select({ id: readingAnswers.id }).from(readingAnswers).where(eq(readingAnswers.readingId, readingId)).get();
+  if (graded) return { ok: false, error: "This reading is already graded." };
+  if (!hasApiKey()) return { ok: false, error: missingKey };
+
+  const items = reading.questions.map((question, i) => ({ question, answer: parsed.data[i] }));
+  const instructions = gradeReadingInstructions(reading.level);
+  const prompt = gradeReadingPrompt(reading.body, items);
+  try {
+    const { output } = await generateText({ model, instructions, prompt, output: Output.object({ schema: Grades }) });
+    console.log("[ai]", { model: MODEL_ID, instructions, prompt, output });
+    if (output.results.length !== items.length) return { ok: false, error: "Grading came back incomplete. Try again." };
+    await db.insert(readingAnswers).values(
+      output.results.map((r, i) => ({ readingId, questionIndex: i, answer: items[i].answer, ...r })),
+    );
+  } catch (error) {
+    console.error("[ai]", error);
+    return { ok: false, error: describeAiError(error) };
+  }
+  refresh();
   return { ok: true };
 }
