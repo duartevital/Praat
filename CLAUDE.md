@@ -29,11 +29,11 @@ Detail lives in `docs/plan.md`; this is the orientation.
 - **Levels:** my CEFR level (A1 to B2) is a setting stored in the DB and passed into every prompt. Content is organized by topic within the level. No hand-built curriculum; the AI generates content.
 - **Stack:** one Next.js 16 (App Router) + TypeScript app, Tailwind 4, SQLite via Drizzle and `@libsql/client`, Gemini API on the free tier through the Vercel AI SDK. Browser Web Speech API as a free speech fallback.
 - **Deliberately absent:** LangChain, LangGraph, LangSmith, a separate backend, auth, a state library, a component library, hosting. See `docs/decisions.md` before adding any of these.
-- **Order of work:** Phase 0 (setup) → 1 (text conversation) → 2 (reading) → 3 (listening) → 4 (speaking + voice) → 5 (progress and adaptation). Every phase is a valid stopping point.
+- **Order of work:** Phase 0 (setup) → 1 (text conversation) → 2 (reading) → 3 (UI and flow) → 4 (listening) → 5 (speaking + voice) → 6 (progress and adaptation). Every phase is a valid stopping point.
 
 ## Current state
 
-Phase 1 (text conversation) done: streaming chat with scenarios, inline corrections, `/conversations`, `/mistakes`, `/level` with placement check. Model is `gemini-3.5-flash-lite`. Phase 2 (reading) active: plan in `docs/phases/phase-2-reading.md`, steps 1 to 4 done: `/reading` generates texts, tapping a word translates it, `/vocabulary` lists saved words, questions are AI-graded. Step 5 (close-out) waits for my real use and model verdict.
+Phase 1 (text conversation) done: streaming chat with scenarios, inline corrections, `/conversations`, `/mistakes`, `/level` with placement check. Model is `gemini-3.5-flash-lite`. Phase 2 (reading) active: plan in `docs/phases/phase-2-reading.md`, steps 1 to 4 done: `/reading` generates texts, tapping a word translates it, `/vocabulary` lists saved words, questions are AI-graded. Step 5 (close-out) waits for my real use and model verdict. Next: Phase 3 (UI and flow), see the mockup linked in `docs/plan.md`.
 
 Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:push` (apply `lib/schema.ts` to `data/praat.db`). Test route: `/api/test`.
 

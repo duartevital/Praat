@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-03._
+_Last updated: 2026-12-04._
 
 Living log of non-obvious choices. Newest first. Keep each entry short: what, why, alternatives rejected.
 
@@ -14,6 +14,11 @@ Format:
 ```
 
 ---
+
+## 2026-12-04 — Chat-first home with a "next step" card
+**Decision:** A UI and flow phase (Phase 3) before listening. Home is the tutor conversation, with one suggested next step chosen by plain rules, a slim side nav, tap-to-open corrections and a recap after every session. Target: the [mockup](https://claude.ai/artifact/Bp7n1r72KG3ary4Hc4k69z). Phases after it are renumbered (listening 4, speaking 5, progress 6).
+**Why:** As a new user it was unclear where to start or whether I was progressing. Comparable apps (Speak, Busuu, Babbel, Langua) solve this with a single obvious next action and a short recap; chat-first fits Praat's strongest feature, the tutor. Doing it before listening means later phases slot into the same navigation.
+**Rejected:** a dashboard of widgets (becomes a menu again), a guided course path (needs a curriculum we don't have), adding a component library or a third-party "taste" skill (the latter targets landing pages).
 
 ## 2026-12-03 — AI only where it needs language understanding
 **Decision:** A model call only when the answer needs language understanding: writing texts, correcting messages, placement, grading open answers, explaining a word in context. Everything else is plain code or free data: input validation before any call, fixed opening lines, dictionary lookups, string comparison (dictation), spaced repetition.

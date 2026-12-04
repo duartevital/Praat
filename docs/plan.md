@@ -1,6 +1,6 @@
 # Praat — Plan
 
-_Last updated: 2026-12-03._
+_Last updated: 2026-12-04._
 
 **Active phase: Phase 2 (reading)**: [`phases/phase-2-reading.md`](phases/phase-2-reading.md). Phase 1 is done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
@@ -36,7 +36,7 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 
 - CEFR level (A1, A2, B1, B2) is a setting stored in the DB, passed into every prompt.
 - Content is organized by topic within the current level.
-- Short placement check in Phase 1; level-up suggestions in Phase 5.
+- Short placement check in Phase 1; level-up suggestions in Phase 6.
 
 ## Phases
 
@@ -45,9 +45,10 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 | 0 | Setup | Done |
 | 1 | Text conversation | Done |
 | 2 | Reading | Active |
-| 3 | Listening | Not started |
-| 4 | Speaking + voice conversation | Not started |
-| 5 | Progress and adaptation | Not started |
+| 3 | UI and flow | Not started |
+| 4 | Listening | Not started |
+| 5 | Speaking + voice conversation | Not started |
+| 6 | Progress and adaptation | Not started |
 
 ### Phase 0 — Setup
 - Next.js app, Tailwind, Drizzle + SQLite.
@@ -76,20 +77,32 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 
 **Done when:** I can read a generated text, save words, and get graded answers.
 
-### Phase 3 — Listening
+### Phase 3 — UI and flow
+Design reference: [chat-first home mockup](https://claude.ai/artifact/Bp7n1r72KG3ary4Hc4k69z) (4 screens: first visit, home, conversation, recap). The mockup shows the target; the phase file decides details.
+- Home is the tutor: an opening message plus one "next step" card picked by plain rules from open mistakes, unfinished readings and level (no model call), a few alternatives, and a "continue" link. Typing on home starts a free chat.
+- First visit with no level set: the tutor asks for it (placement check or pick A1 to B2).
+- Side nav: Tutor, Read (readings + vocabulary), Words, Progress (level, mistakes, past conversations). The Gemini test link leaves the nav.
+- Corrections sit behind a marker under each message that opens on click.
+- Recap after a conversation or a reading: top 3 corrections, words saved, one "Next" button.
+- One visual style across all pages (off-white ground, one teal accent, orange only for corrections, Instrument Sans via `next/font`), checked with `playwright-cli` screenshots and the `web-design-guidelines` audit.
+- Progress counts on home are mock data, labelled as such; real stats come in Phase 6.
+
+**Done when:** a fresh database starts me at the level step, home always shows one clear next step, and every conversation or reading ends in a recap that leads to the next one.
+
+### Phase 4 — Listening
 - Generate a short dialogue/text, play it with TTS.
 - Exercises: comprehension questions and dictation (type what you hear).
 - Playback speed control.
 
 **Done when:** I can listen, answer, and get feedback on a dictation.
 
-### Phase 4 — Speaking + voice conversation
+### Phase 5 — Speaking + voice conversation
 - Record audio in the browser → Gemini transcribes and gives feedback (grammar, word choice, obvious pronunciation issues).
 - Voice mode for the Phase 1 conversation: I speak, tutor replies with audio.
 
 **Done when:** I can hold a spoken conversation with the tutor.
 
-### Phase 5 — Progress and adaptation
+### Phase 6 — Progress and adaptation
 - Mistake log feeds into new exercises and conversations.
 - Vocabulary review with simple spaced repetition.
 - Basic stats (sessions, words learned, common mistakes).
