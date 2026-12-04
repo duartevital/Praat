@@ -1,4 +1,4 @@
-import { count, desc, eq } from "drizzle-orm";
+import { count, desc, eq, sql } from "drizzle-orm";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -35,6 +35,7 @@ async function ConversationList() {
     .leftJoin(messages, eq(messages.conversationId, conversations.id))
     .leftJoin(mistakes, eq(mistakes.messageId, messages.id))
     .groupBy(conversations.id)
+    .having(sql`sum(${messages.role} = 'user') > 0`)
     .orderBy(desc(conversations.id));
 
   if (rows.length === 0) return <p className="text-zinc-500">No conversations yet.</p>;
