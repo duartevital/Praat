@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-04._
+_Last updated: 2026-12-15._
 
 Living log of non-obvious choices. Newest first. Keep each entry short: what, why, alternatives rejected.
 
@@ -14,6 +14,11 @@ Format:
 ```
 
 ---
+
+## 2026-12-15 — Node's built-in test runner
+**Decision:** Tests use `node:test`, run with `npm test` (`node --test "lib/**/*.test.ts"`). Node runs the TypeScript files directly; tested modules import only types and use relative `.ts` imports (`allowImportingTsExtensions` in `tsconfig.json`). Only pure logic gets tests (first: the Phase 3 next-step rules); pages are checked in the browser.
+**Why:** The next-step rules have enough branches to break silently, and the built-in runner costs no dependency or config.
+**Rejected:** Vitest or Jest (a dependency and config for a handful of tests), no tests at all (Phase 2's choice, fine for code with no branches).
 
 ## 2026-12-04 — Chat-first home with a "next step" card
 **Decision:** A UI and flow phase (Phase 3) before listening. Home is the tutor conversation, with one suggested next step chosen by plain rules, a slim side nav, tap-to-open corrections and a recap after every session. Target: the [mockup](https://claude.ai/artifact/Bp7n1r72KG3ary4Hc4k69z). Phases after it are renumbered (listening 4, speaking 5, progress 6).

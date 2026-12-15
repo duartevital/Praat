@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-15._
 
-**Active phase: Phase 3 (UI and flow)**: phase file not written yet. Phases 1 and 2 are done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md), [`phases/phase-2-reading.md`](phases/phase-2-reading.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
+**Active phase: Phase 3 (UI and flow)**: [`phases/phase-3-ui-and-flow.md`](phases/phase-3-ui-and-flow.md). Phases 1 and 2 are done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md), [`phases/phase-2-reading.md`](phases/phase-2-reading.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
 ## Goal
 
@@ -79,13 +79,13 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 
 ### Phase 3 — UI and flow
 Design reference: [chat-first home mockup](https://claude.ai/artifact/Bp7n1r72KG3ary4Hc4k69z) (4 screens: first visit, home, conversation, recap). The mockup shows the target; the phase file decides details.
-- Home is the tutor: an opening message plus one "next step" card picked by plain rules from open mistakes, unfinished readings and level (no model call), a few alternatives, and a "continue" link. Typing on home starts a free chat.
+- Home is the tutor: an opening message plus one "next step" card picked by plain rules from my latest conversation, reading and their mistakes (no model call), a few alternatives, and a "continue" link. Typing on home starts a free chat.
 - First visit with no level set: the tutor asks for it (placement check or pick A1 to B2).
 - Side nav: Tutor, Read (readings + vocabulary), Words, Progress (level, mistakes, past conversations). The Gemini test link leaves the nav.
 - Corrections sit behind a marker under each message that opens on click.
 - Recap after a conversation or a reading: top 3 corrections, words saved, one "Next" button.
 - One visual style across all pages (off-white ground, one teal accent, orange only for corrections, Instrument Sans via `next/font`), checked with `playwright-cli` screenshots and the `web-design-guidelines` audit.
-- Progress counts on home are mock data, labelled as such; real stats come in Phase 6.
+- Progress shows real counts (conversations, readings, words, mistakes); richer stats come in Phase 6.
 
 **Done when:** a fresh database starts me at the level step, home always shows one clear next step, and every conversation or reading ends in a recap that leads to the next one.
 
