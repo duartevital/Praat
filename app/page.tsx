@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { getNextStepFacts, hasLevel } from "@/lib/db";
 import { pickNextStep } from "@/lib/next-step";
 import { getScenario, readingTopics, scenarios } from "@/lib/prompts";
-import { startConversation } from "./actions";
+import { startConversation, startFreeChat } from "./actions";
 import { LevelButtons } from "./level/level-buttons";
 import { NextStepCard } from "./next-step-card";
 
@@ -38,6 +38,19 @@ async function HomeContent() {
       <p lang="nl" className="max-w-[85%] self-start rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2">
         Hoi! Fijn dat je er bent. Zullen we verder gaan met je Nederlands?
       </p>
+      <form action={startFreeChat} className="flex gap-2">
+        <input
+          name="text"
+          lang="nl"
+          required
+          maxLength={2000}
+          autoComplete="off"
+          aria-label="Bericht aan je tutor"
+          placeholder="Typ iets in het Nederlands…"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-2"
+        />
+        <button className="rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong">Send</button>
+      </form>
       <NextStepCard step={step} />
       <form action={startConversation} className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <span className="text-muted">Or pick something else:</span>

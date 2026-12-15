@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export type Mistake = { original: string; corrected: string; explanation: string };
@@ -15,6 +16,16 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
   const [error, setError] = useState<string | null>(null);
   const localKeys = useRef(0);
   const bottom = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const first = useSearchParams().get("first")?.trim();
+  const firstSent = useRef(false);
+
+  useEffect(() => {
+    if (!first || firstSent.current) return;
+    firstSent.current = true;
+    router.replace(`/chat/${conversationId}`);
+    void send(first);
+  });
 
   async function send(text: string) {
     setBusy(true);
