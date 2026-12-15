@@ -1,6 +1,6 @@
 # Phase 2: Reading
 
-_Last updated: 2026-12-04. Status: **active**. Steps 1 to 4 done; step 5 waits for my real use and model verdict._
+_Last updated: 2026-12-15. Status: **done**. All steps done; closed after my real use._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -64,16 +64,16 @@ Notes from step 3: the splitter is `lib/words.ts` (paragraphs on blank lines, se
 Notes from step 4: `gradeReading` is in `app/reading/actions.ts`, returns `{ ok, error }` and calls `refresh()` so the page re-renders with the graded answers from the DB; the form is then gone. It refuses a second grading, a wrong number of answers and any empty answer, before calling the model; "Check answers" stays disabled until every answer has text. The score counts only `correct`. Checked through a throwaway route, deleted before commit: on the A1 "Op vakantie naar Spanje" text, "Zij gaan naar Spanje." was graded correct despite the grammar slip, "Haar paspoort." partly (sunglasses missing), "drie uur" wrong (text says two), empty wrong; `/reading/1` shows them with 1/4 and `/reading` shows 1/4. A wrong answer count and a second grading were rejected. Typecheck and lint pass. Not checked: the form in a browser (the `refresh()` path only runs inside a real server action, as in `saveLevel`).
 
 ### 5. Close the phase — PR 5
-- [ ] A few real readings at my level; check texts are the right difficulty, lookups are right in context, grading is fair
-- [ ] Decide whether `gemini-3.5-flash-lite` is good enough for texts and grading; switch the model constant if not
+- [x] A few real readings at my level; check texts are the right difficulty, lookups are right in context, grading is fair
+- [x] Decide whether `gemini-3.5-flash-lite` is good enough for texts and grading; switch the model constant if not
 - [x] `npm run typecheck`, `npm run lint`, `npm run build` pass
 - [x] `docs/setup.md` lists the new pages
-- [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` current state mark Phase 2 done
+- [x] Outcome filled in; `docs/plan.md` and `CLAUDE.md` current state mark Phase 2 done
 
 ## Outcome
 
 | Measure | Value |
 |---|---|
-| "Done when" met | |
-| My verdict after using it | |
+| "Done when" met | Yes, 2026-12-15: confirmed by me after real readings at my level |
+| My verdict after using it | `gemini-3.5-flash-lite` is good enough for texts, explanations and grading; kept |
 | Next | Phase 3 (UI and flow) |
