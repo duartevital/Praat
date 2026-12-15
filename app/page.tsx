@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getNextStepFacts, hasLevel } from "@/lib/db";
+import { getCounts, getNextStepFacts, hasLevel } from "@/lib/db";
 import { pickNextStep } from "@/lib/next-step";
 import { getScenario, readingTopics, scenarios } from "@/lib/prompts";
 import { startConversation, startFreeChat } from "./actions";
@@ -32,6 +32,7 @@ async function HomeContent() {
     readingTopics,
   );
   const latest = facts.conversation;
+  const counts = await getCounts();
 
   return (
     <>
@@ -68,6 +69,9 @@ async function HomeContent() {
           Read a text
         </Link>
       </form>
+      <Link href="/progress" className="self-start text-sm text-muted hover:text-ink hover:underline">
+        Conversations {counts.conversations} · Readings {counts.readings} · Words {counts.words} · Mistakes {counts.mistakes}
+      </Link>
     </>
   );
 }
