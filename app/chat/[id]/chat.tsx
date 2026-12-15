@@ -143,14 +143,19 @@ function CorrectionNote({ corrections }: { corrections: Corrections }) {
   if (corrections === "failed") return <p className="text-xs text-muted">Correction failed.</p>;
   if (corrections.length === 0) return <p className="text-xs text-accent">✓ No mistakes</p>;
   return (
-    <ul className="max-w-[85%] space-y-1 rounded-lg border border-correction-line bg-correction-soft px-3 py-2 text-sm">
-      {corrections.map((c, i) => (
-        <li key={i}>
-          <span className="text-correction line-through">{c.original}</span> →{" "}
-          <span className="font-medium text-accent">{c.corrected}</span>
-          <span className="block text-muted">{c.explanation}</span>
-        </li>
-      ))}
-    </ul>
+    <details className="max-w-[85%] text-sm">
+      <summary className="ml-auto w-fit cursor-pointer rounded-full border border-correction-line bg-correction-soft px-2.5 py-0.5 text-xs text-correction">
+        {corrections.length} {corrections.length === 1 ? "correction" : "corrections"}
+      </summary>
+      <ul className="mt-1 space-y-1 rounded-lg border border-correction-line bg-correction-soft px-3 py-2">
+        {corrections.map((c, i) => (
+          <li key={i}>
+            <span className="text-correction line-through">{c.original}</span> →{" "}
+            <span className="font-medium text-accent">{c.corrected}</span>
+            <span className="block text-muted">{c.explanation}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
