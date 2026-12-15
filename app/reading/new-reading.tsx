@@ -5,7 +5,7 @@ import { readingTopics } from "@/lib/prompts";
 import { createReading } from "./actions";
 
 const button =
-  "rounded-lg border border-zinc-300 px-4 py-3 text-left hover:bg-zinc-100 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900";
+  "rounded-lg border border-line bg-surface px-4 py-3 text-left hover:bg-accent-soft disabled:opacity-40";
 
 export function NewReading() {
   const [state, action, pending] = useActionState(createReading, null);
@@ -13,7 +13,7 @@ export function NewReading() {
   return (
     <form action={action} className="flex flex-col gap-3">
       {state && (
-        <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <p className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {state.error}
         </p>
       )}
@@ -30,13 +30,13 @@ export function NewReading() {
           maxLength={100}
           placeholder="Or type your own topic"
           disabled={pending}
-          className="flex-1 rounded-lg border border-zinc-300 bg-transparent px-4 py-2 dark:border-zinc-700"
+          className="flex-1 rounded-lg border border-line bg-surface px-4 py-2"
         />
         <button name="topic" value="custom" disabled={pending} className={button}>
           Write
         </button>
       </div>
-      {pending && <p className="text-sm text-zinc-500">Writing a text…</p>}
+      {pending && <p className="text-sm text-muted">Writing a text…</p>}
     </form>
   );
 }

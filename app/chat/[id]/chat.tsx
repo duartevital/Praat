@@ -87,11 +87,11 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
             <div
               className={
                 m.role === "user"
-                  ? "rounded-2xl rounded-br-sm bg-orange-500 px-4 py-2 text-white"
-                  : "rounded-2xl rounded-bl-sm bg-zinc-100 px-4 py-2 dark:bg-zinc-800"
+                  ? "rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-white"
+                  : "rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2"
               }
             >
-              {m.content || <span className="text-zinc-400">…</span>}
+              {m.content || <span className="text-muted">…</span>}
             </div>
             {m.corrections && <CorrectionNote corrections={m.corrections} />}
           </li>
@@ -99,26 +99,26 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
       </ul>
 
       {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <div className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {error}
         </div>
       )}
 
       <div ref={bottom} />
 
-      <form onSubmit={submit} className="sticky bottom-0 mt-auto flex gap-2 bg-white py-4 dark:bg-black">
+      <form onSubmit={submit} className="sticky bottom-0 mt-auto flex gap-2 bg-ground py-4">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Typ je antwoord…"
           disabled={busy}
           autoFocus
-          className="flex-1 rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="flex-1 rounded-lg border border-line bg-surface px-4 py-2"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+          className="rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong disabled:opacity-40"
         >
           Send
         </button>
@@ -128,16 +128,16 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
 }
 
 function CorrectionNote({ corrections }: { corrections: Corrections }) {
-  if (corrections === "pending") return <p className="text-xs text-zinc-400">Checking…</p>;
-  if (corrections === "failed") return <p className="text-xs text-zinc-400">Correction failed.</p>;
-  if (corrections.length === 0) return <p className="text-xs text-green-600 dark:text-green-400">✓ No mistakes</p>;
+  if (corrections === "pending") return <p className="text-xs text-muted">Checking…</p>;
+  if (corrections === "failed") return <p className="text-xs text-muted">Correction failed.</p>;
+  if (corrections.length === 0) return <p className="text-xs text-accent">✓ No mistakes</p>;
   return (
-    <ul className="max-w-[85%] space-y-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm dark:border-amber-800 dark:bg-amber-950">
+    <ul className="max-w-[85%] space-y-1 rounded-lg border border-correction-line bg-correction-soft px-3 py-2 text-sm">
       {corrections.map((c, i) => (
         <li key={i}>
-          <span className="text-red-700 line-through dark:text-red-400">{c.original}</span> →{" "}
-          <span className="font-medium text-green-700 dark:text-green-400">{c.corrected}</span>
-          <span className="block text-zinc-600 dark:text-zinc-400">{c.explanation}</span>
+          <span className="text-correction line-through">{c.original}</span> →{" "}
+          <span className="font-medium text-accent">{c.corrected}</span>
+          <span className="block text-muted">{c.explanation}</span>
         </li>
       ))}
     </ul>
