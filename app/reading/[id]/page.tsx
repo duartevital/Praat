@@ -2,7 +2,10 @@ import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { db } from "@/lib/db";
+import { NextStepCard } from "@/app/next-step-card";
+import { db, getNextStepFacts } from "@/lib/db";
+import { pickNextStep } from "@/lib/next-step";
+import { readingTopics, scenarios } from "@/lib/prompts";
 import { readingAnswers, readings, vocabulary, type Verdict } from "@/lib/schema";
 import { Questions } from "./questions";
 import { ReadingText } from "./reading-text";
@@ -25,7 +28,10 @@ async function Reading({ params }: { params: Promise<{ id: string }> }) {
   const reading = await db.select().from(readings).where(eq(readings.id, id)).get();
   if (!reading) notFound();
 
-  const saved = await db.select({ lemma: vocabulary.lemma }).from(vocabulary);
+  const saved = await db
+    .select({ id: vocabulary.id, lemma: vocabulary.lemma, translation: vocabulary.translation, readingId: vocabulary.readingId })
+    .from(vocabulary)
+    .orderBy(asc(vocabulary.id));
   const answers = await db
     .select()
     .from(readingAnswers)
@@ -41,7 +47,14 @@ async function Reading({ params }: { params: Promise<{ id: string }> }) {
       <ReadingText readingId={reading.id} body={reading.body} savedLemmas={saved.map((w) => w.lemma)} />
       <h2 className="text-lg font-semibold">Questions</h2>
       {answers.length > 0 ? (
-        <Graded questions={reading.questions} answers={answers} />
+        <>
+          <Graded questions={reading.questions} answers={answers} />
+          <Recap
+            correct={answers.filter((a) => a.verdict === "correct").length}
+            total={reading.questions.length}
+            words={saved.filter((w) => w.readingId === id)}
+          />
+        </>
       ) : (
         <Questions readingId={reading.id} questions={reading.questions} />
       )}
@@ -56,12 +69,8 @@ const verdictLabel: Record<Verdict, { text: string; className: string }> = {
 };
 
 function Graded({ questions, answers }: { questions: string[]; answers: (typeof readingAnswers.$inferSelect)[] }) {
-  const correct = answers.filter((a) => a.verdict === "correct").length;
   return (
     <div className="flex flex-col gap-4">
-      <p className="font-semibold">
-        {correct}/{questions.length} correct
-      </p>
       <ol className="flex flex-col gap-4">
         {answers.map((a) => (
           <li key={a.id} className="flex flex-col gap-1">
@@ -76,5 +85,37 @@ function Graded({ questions, answers }: { questions: string[]; answers: (typeof 
         ))}
       </ol>
     </div>
+  );
+}
+
+async function Recap({ correct, total, words }: { correct: number; total: number; words: { id: number; lemma: string; translation: string }[] }) {
+  const step = pickNextStep(
+    await getNextStepFacts(),
+    scenarios.map((s) => s.id),
+    readingTopics,
+  );
+
+  return (
+    <>
+      <h2 className="text-lg font-semibold">Recap</h2>
+      <p className="font-semibold">
+        {correct}/{total} correct
+      </p>
+      {words.length === 0 ? (
+        <p className="text-sm text-muted">No words saved from this text.</p>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted">{words.length === 1 ? "1 word" : `${words.length} words`} saved from this text</p>
+          <ul>
+            {words.map((w) => (
+              <li key={w.id}>
+                <span className="font-semibold">{w.lemma}</span> — {w.translation}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <NextStepCard step={step} />
+    </>
   );
 }
