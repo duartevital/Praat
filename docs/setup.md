@@ -38,7 +38,7 @@ Open http://localhost:3000, then http://localhost:3000/api/test: it should retur
 
 Pages: `/` (pick a scenario to start a conversation), `/chat/[id]` (the conversation, with corrections under each of your messages), `/conversations`, `/mistakes`, `/level` (set your level or take the placement check), `/reading` (pick a topic for a text at your level, past readings with scores), `/reading/[id]` (the text: tap a word to translate and save it, then answer the questions), `/vocabulary` (saved words).
 
-Other commands: `npm run typecheck`, `npm run lint`, `npm run build`.
+Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
 `.env.local` is per checkout: each git worktree needs its own copy.
 
