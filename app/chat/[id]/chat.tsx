@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export type Mistake = { original: string; corrected: string; explanation: string };
@@ -124,7 +125,7 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
           placeholder="Typ je antwoord…"
           disabled={busy}
           autoFocus
-          className="flex-1 rounded-lg border border-line bg-surface px-4 py-2"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-2"
         />
         <button
           type="submit"
@@ -133,6 +134,16 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
         >
           Send
         </button>
+        {messages.some((m) => m.role === "user") && (
+          <Link
+            href={`/chat/${conversationId}/recap`}
+            className={`rounded-lg border border-line bg-surface px-4 py-2 hover:bg-accent-soft ${
+              busy || messages.some((m) => m.corrections === "pending") ? "invisible" : ""
+            }`}
+          >
+            Finish
+          </Link>
+        )}
       </form>
     </div>
   );
