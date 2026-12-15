@@ -36,7 +36,7 @@ npm run dev
 
 Open http://localhost:3000, then http://localhost:3000/api/test: it should return two Dutch sentences.
 
-Pages: `/` (pick a scenario to start a conversation), `/chat/[id]` (the conversation, with corrections under each of your messages), `/conversations`, `/mistakes`, `/level` (set your level or take the placement check), `/reading` (pick a topic for a text at your level, past readings with scores), `/reading/[id]` (the text: tap a word to translate and save it, then answer the questions), `/vocabulary` (saved words).
+Pages: `/` (the tutor: your next step, a free-chat input, the other scenarios; asks for your level first when none is set), `/chat/[id]` (the conversation, with corrections behind a marker under each of your messages), `/chat/[id]/recap` (after "Finish": mistake count, first corrections, the next step), `/progress` (level and counts, links to the lists), `/conversations`, `/mistakes`, `/level` (set your level or take the placement check), `/reading` (pick a topic for a text at your level, past readings with scores), `/reading/[id]` (the text: tap a word to translate and save it, then answer the questions; once graded it shows a recap with the next step), `/vocabulary` (saved words).
 
 Other commands: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
