@@ -99,8 +99,8 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
             <div
               className={
                 m.role === "user"
-                  ? "rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-white"
-                  : "rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2"
+                  ? "max-w-full rounded-2xl rounded-br-sm bg-accent px-4 py-2 break-words text-white"
+                  : "max-w-full rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2 break-words"
               }
             >
               {m.content || <span className="text-muted">…</span>}
@@ -111,7 +111,7 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
       </ul>
 
       {error && (
-        <div className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
+        <div role="alert" className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {error}
         </div>
       )}
@@ -122,6 +122,9 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          lang="nl"
+          autoComplete="off"
+          aria-label="Je antwoord"
           placeholder="Typ je antwoord…"
           disabled={busy}
           autoFocus

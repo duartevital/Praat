@@ -28,9 +28,11 @@ export function NewReading() {
         <input
           name="custom"
           maxLength={100}
-          placeholder="Or type your own topic"
+          autoComplete="off"
+          aria-label="Your own topic"
+          placeholder="Or type your own topic…"
           disabled={pending}
-          className="flex-1 rounded-lg border border-line bg-surface px-4 py-2"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-2"
         />
         <button name="topic" value="custom" disabled={pending} className={button}>
           Write

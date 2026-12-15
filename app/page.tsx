@@ -83,7 +83,7 @@ function LevelStep() {
         No level selected yet. Which level is your Dutch? Pick one, or take the quick test and I&apos;ll suggest one.
       </p>
       <LevelButtons />
-      <Link href="/level" className="self-start text-accent-strong underline underline-offset-4">
+      <Link href="/level" className={`self-start ${smallLink}`}>
         Take the quick test
       </Link>
     </>
