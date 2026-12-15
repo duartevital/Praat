@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { count, desc, eq, max, sql } from "drizzle-orm";
+import { count, countDistinct, desc, eq, max, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import { redirect } from "next/navigation";
 import type { NextStepFacts } from "./next-step";
@@ -67,4 +67,19 @@ export async function getNextStepFacts(): Promise<NextStepFacts> {
     conversation: conversation?.at ? { ...conversation, at: conversation.at } : null,
     reading: reading ? { id: reading.id, title: reading.title, topic: reading.topic, at: reading.at, graded: reading.answers > 0 } : null,
   };
+}
+
+export async function getCounts() {
+  const { messages, mistakes, readings, vocabulary } = schema;
+  const [conversations, readingCount, words, mistakeCount] = await Promise.all([
+    db
+      .select({ n: countDistinct(messages.conversationId) })
+      .from(messages)
+      .where(eq(messages.role, "user"))
+      .get(),
+    db.$count(readings),
+    db.$count(vocabulary),
+    db.$count(mistakes),
+  ]);
+  return { conversations: conversations?.n ?? 0, readings: readingCount, words, mistakes: mistakeCount };
 }
