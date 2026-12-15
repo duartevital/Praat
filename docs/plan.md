@@ -1,8 +1,8 @@
 # Praat — Plan
 
-_Last updated: 2026-12-04._
+_Last updated: 2026-12-15._
 
-**Active phase: Phase 2 (reading)**: [`phases/phase-2-reading.md`](phases/phase-2-reading.md). Phase 1 is done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
+**Active phase: Phase 3 (UI and flow)**: phase file not written yet. Phases 1 and 2 are done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md), [`phases/phase-2-reading.md`](phases/phase-2-reading.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
 ## Goal
 
@@ -44,8 +44,8 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 |---|---|---|
 | 0 | Setup | Done |
 | 1 | Text conversation | Done |
-| 2 | Reading | Active |
-| 3 | UI and flow | Not started |
+| 2 | Reading | Done |
+| 3 | UI and flow | Active |
 | 4 | Listening | Not started |
 | 5 | Speaking + voice conversation | Not started |
 | 6 | Progress and adaptation | Not started |
