@@ -7,15 +7,12 @@ import { readings, vocabulary } from "@/lib/schema";
 
 export default function VocabularyPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/" className="text-sm text-zinc-500 underline underline-offset-4">
-        ← Home
-      </Link>
+    <>
       <h1 className="text-2xl font-semibold tracking-tight">Vocabulary</h1>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <WordList />
       </Suspense>
-    </main>
+    </>
   );
 }
 
@@ -35,22 +32,22 @@ async function WordList() {
     .orderBy(desc(vocabulary.id));
 
   if (rows.length === 0) {
-    return <p className="text-zinc-500">No saved words yet. Tap a word in a reading text to save it.</p>;
+    return <p className="text-muted">No saved words yet. Tap a word in a reading text to save it.</p>;
   }
 
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="divide-y divide-line">
       {rows.map((w) => (
         <li key={w.id} className="flex flex-col gap-1 py-3">
           <p>
             <span className="font-semibold">{w.lemma}</span> — {w.translation}
           </p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-sm text-muted">
             “{w.example}”
             {w.readingId && (
               <>
                 {" "}
-                <Link href={`/reading/${w.readingId}`} className="text-zinc-500 underline underline-offset-4">
+                <Link href={`/reading/${w.readingId}`} className="text-muted underline underline-offset-4">
                   {w.readingTitle}
                 </Link>
               </>

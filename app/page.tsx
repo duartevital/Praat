@@ -1,36 +1,91 @@
 import Link from "next/link";
-import { scenarios } from "@/lib/prompts";
-import { startConversation } from "./actions";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getCounts, getNextStepFacts, hasLevel } from "@/lib/db";
+import { pickNextStep } from "@/lib/next-step";
+import { getScenario, readingTopics, scenarios } from "@/lib/prompts";
+import { startConversation, startFreeChat } from "./actions";
+import { LevelButtons } from "./level/level-buttons";
+import { NextStepCard } from "./next-step-card";
+
+const smallLink = "cursor-pointer text-accent-strong underline underline-offset-4 hover:text-accent";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-24">
-      <h1 className="text-4xl font-semibold tracking-tight">Praat</h1>
-      <p className="text-lg text-zinc-600 dark:text-zinc-400">
-        Learn Dutch by talking with an AI tutor. Pick a scenario to start a conversation.
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Tutor</h1>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
+        <HomeContent />
+      </Suspense>
+    </>
+  );
+}
+
+async function HomeContent() {
+  await connection();
+  if (!(await hasLevel())) return <LevelStep />;
+
+  const facts = await getNextStepFacts();
+  const step = pickNextStep(
+    facts,
+    scenarios.map((s) => s.id),
+    readingTopics,
+  );
+  const latest = facts.conversation;
+  const counts = await getCounts();
+
+  return (
+    <>
+      <p lang="nl" className="max-w-[85%] self-start rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2">
+        Hoi! Fijn dat je er bent. Zullen we verder gaan met je Nederlands?
       </p>
-      <form action={startConversation} className="grid gap-3 sm:grid-cols-2">
+      <form action={startFreeChat} className="flex gap-2">
+        <input
+          name="text"
+          lang="nl"
+          required
+          maxLength={2000}
+          autoComplete="off"
+          aria-label="Bericht aan je tutor"
+          placeholder="Typ iets in het Nederlands…"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 py-2"
+        />
+        <button className="rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong">Send</button>
+      </form>
+      <NextStepCard step={step} />
+      <form action={startConversation} className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <span className="text-muted">Or pick something else:</span>
+        {latest && (
+          <Link href={`/chat/${latest.id}`} className={smallLink}>
+            Continue: {getScenario(latest.scenario)?.label ?? latest.scenario}
+          </Link>
+        )}
         {scenarios.map((s) => (
-          <button
-            key={s.id}
-            name="scenario"
-            value={s.id}
-            className="rounded-lg border border-zinc-300 px-4 py-3 text-left hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-          >
+          <button key={s.id} name="scenario" value={s.id} className={smallLink}>
             {s.label}
           </button>
         ))}
+        <Link href="/reading" className={smallLink}>
+          Read a text
+        </Link>
       </form>
-      <nav className="flex gap-4 text-sm underline underline-offset-4">
-        <Link href="/reading">Reading</Link>
-        <Link href="/vocabulary">Vocabulary</Link>
-        <Link href="/conversations">Past conversations</Link>
-        <Link href="/mistakes">My mistakes</Link>
-        <Link href="/level">My level</Link>
-        <a href="/api/test" className="text-zinc-500">
-          Test the Gemini connection
-        </a>
-      </nav>
-    </main>
+      <Link href="/progress" className="self-start text-sm text-muted hover:text-ink hover:underline">
+        Conversations {counts.conversations} · Readings {counts.readings} · Words {counts.words} · Mistakes {counts.mistakes}
+      </Link>
+    </>
+  );
+}
+
+function LevelStep() {
+  return (
+    <>
+      <p className="max-w-[85%] self-start rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2">
+        No level selected yet. Which level is your Dutch? Pick one, or take the quick test and I&apos;ll suggest one.
+      </p>
+      <LevelButtons />
+      <Link href="/level" className={`self-start ${smallLink}`}>
+        Take the quick test
+      </Link>
+    </>
   );
 }
