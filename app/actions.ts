@@ -18,3 +18,16 @@ export async function startConversation(formData: FormData) {
 
   redirect(`/chat/${conversation.id}`);
 }
+
+export async function startFreeChat(formData: FormData) {
+  const text = String(formData.get("text") ?? "").trim();
+  if (!text) return;
+
+  const level = await getLevel();
+  const [conversation] = await db
+    .insert(conversations)
+    .values({ scenario: "free", level })
+    .returning({ id: conversations.id });
+
+  redirect(`/chat/${conversation.id}?first=${encodeURIComponent(text)}`);
+}
