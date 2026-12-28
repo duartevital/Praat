@@ -36,23 +36,23 @@ export function Questions({ readingId, questions }: { readingId: number; questio
             rows={2}
             maxLength={1000}
             disabled={grading}
-            className="rounded-lg border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+            className="rounded-lg border border-line bg-surface px-3 py-2"
           />
         </label>
       ))}
       {error && (
-        <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {error}
         </p>
       )}
       <button
         type="submit"
         disabled={grading || !complete}
-        className="self-start rounded-lg bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900"
+        className="self-start rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong disabled:opacity-40"
       >
         {grading ? "Checking…" : "Check answers"}
       </button>
-      {!complete && <p className="text-sm text-zinc-500">Answer every question to check.</p>}
+      {!complete && <p className="text-sm text-muted">Answer every question to check.</p>}
     </form>
   );
 }

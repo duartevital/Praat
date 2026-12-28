@@ -12,7 +12,7 @@ type State =
   | { step: "saved"; grade: Grade };
 
 const primary =
-  "self-start rounded-lg bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900";
+  "self-start rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong disabled:opacity-40";
 
 export function Placement() {
   const [state, setState] = useState<State>({ step: "idle" });
@@ -52,7 +52,7 @@ export function Placement() {
   return (
     <div className="flex flex-col gap-4">
       {error && (
-        <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <p className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {error}
         </p>
       )}
@@ -80,7 +80,7 @@ export function Placement() {
                 value={answers[i]}
                 onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))}
                 rows={2}
-                className="rounded-lg border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+                className="rounded-lg border border-line bg-surface px-3 py-2"
               />
             </label>
           ))}
@@ -91,18 +91,18 @@ export function Placement() {
       )}
 
       {state.step === "graded" && (
-        <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <div className="flex flex-col gap-3 rounded-lg border border-line px-4 py-3">
           <p>
             Suggested level: <strong>{state.grade.level}</strong>
           </p>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{state.grade.reason}</p>
+          <p className="text-sm text-muted">{state.grade.reason}</p>
           <div className="flex gap-2">
             <button onClick={() => void confirm(state.grade)} className={primary}>
               Use {state.grade.level}
             </button>
             <button
               onClick={() => setState({ step: "idle" })}
-              className="rounded-lg border border-zinc-300 px-4 py-2 dark:border-zinc-700"
+              className="rounded-lg border border-line bg-surface px-4 py-2 hover:bg-accent-soft"
             >
               Keep my current level
             </button>

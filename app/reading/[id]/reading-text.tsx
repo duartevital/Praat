@@ -70,9 +70,9 @@ export function ReadingText({ readingId, body, savedLemmas }: { readingId: numbe
                     <button
                       key={k}
                       onClick={() => open(token.text, sentence.text)}
-                      className={`rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 ${
+                      className={`rounded hover:bg-accent-soft ${
                         saved.has(token.text.toLowerCase()) ? "underline decoration-dotted underline-offset-4" : ""
-                      } ${selected?.word === token.text && selected.sentence === sentence.text ? "bg-yellow-100 dark:bg-yellow-900" : ""}`}
+                      } ${selected?.word === token.text && selected.sentence === sentence.text ? "bg-accent-soft" : ""}`}
                     >
                       {token.text}
                     </button>
@@ -87,22 +87,22 @@ export function ReadingText({ readingId, body, savedLemmas }: { readingId: numbe
       </article>
 
       {selected && (
-        <div className="sticky bottom-4 flex items-start justify-between gap-4 rounded-lg border border-zinc-300 bg-white px-4 py-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-950">
+        <div className="sticky bottom-4 flex items-start justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-3 shadow-lg">
           <div className="flex flex-col gap-2">
             <WordDetails selected={selected} saved={saved} onSave={(lemma, translation) => save(lemma, translation, selected)} />
-            {saveError && <p className="text-sm text-red-700 dark:text-red-300">{saveError}</p>}
+            {saveError && <p className="text-sm text-correction">{saveError}</p>}
             {!selected.explanation && (
               <button
                 onClick={() => explain(selected)}
                 disabled={selected.explaining}
-                className="self-start text-sm text-zinc-500 underline underline-offset-4 disabled:opacity-40"
+                className="self-start text-sm text-muted underline underline-offset-4 disabled:opacity-40"
               >
                 {selected.explaining ? "Explaining…" : "Explain in this sentence"}
               </button>
             )}
-            {selected.explainError && <p className="text-sm text-red-700 dark:text-red-300">{selected.explainError}</p>}
+            {selected.explainError && <p className="text-sm text-correction">{selected.explainError}</p>}
           </div>
-          <button onClick={() => setSelected(null)} aria-label="Close" className="text-zinc-500">
+          <button onClick={() => setSelected(null)} aria-label="Close" className="text-muted">
             ✕
           </button>
         </div>
@@ -125,13 +125,13 @@ function WordDetails({
     return (
       <div className="flex flex-col gap-1">
         <Entry lemma={e.lemma} translation={e.translation} saved={saved} onSave={onSave} />
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">{e.note}</p>
+        <p className="text-sm text-muted">{e.note}</p>
       </div>
     );
   }
-  if (selected.lookupError) return <p className="text-sm text-red-700 dark:text-red-300">{selected.lookupError}</p>;
-  if (!selected.lookup) return <p className="text-zinc-500">Looking up “{selected.word}”…</p>;
-  if (selected.lookup.senses.length === 0) return <p className="text-zinc-500">“{selected.word}” is not in the dictionary.</p>;
+  if (selected.lookupError) return <p className="text-sm text-correction">{selected.lookupError}</p>;
+  if (!selected.lookup) return <p className="text-muted">Looking up “{selected.word}”…</p>;
+  if (selected.lookup.senses.length === 0) return <p className="text-muted">“{selected.word}” is not in the dictionary.</p>;
 
   return (
     <ul className="flex flex-col gap-1">
@@ -160,9 +160,9 @@ function Entry({
   return (
     <p>
       <span className="font-semibold">{lemma}</span>
-      {partOfSpeech && <span className="text-sm text-zinc-500"> {partOfSpeech}</span>} — {translation}{" "}
+      {partOfSpeech && <span className="text-sm text-muted"> {partOfSpeech}</span>} — {translation}{" "}
       {saved.has(bareLemma(lemma)) ? (
-        <span className="text-sm text-green-700 dark:text-green-400">saved</span>
+        <span className="text-sm text-accent">saved</span>
       ) : (
         <button onClick={() => onSave(lemma, translation)} className="text-sm underline underline-offset-4">
           Save

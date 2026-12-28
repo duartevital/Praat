@@ -1,5 +1,4 @@
 import { asc, eq } from "drizzle-orm";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -10,14 +9,11 @@ import { Chat, type Mistake } from "./chat";
 
 export default function ChatPage({ params }: PageProps<"/chat/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/" className="text-sm text-zinc-500 underline underline-offset-4">
-        ← Scenarios
-      </Link>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Conversation params={params} />
       </Suspense>
-    </main>
+    </>
   );
 }
 
@@ -48,7 +44,7 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">
-        {label} <span className="text-base font-normal text-zinc-500">· {conversation.level}</span>
+        {label} <span className="text-base font-normal text-muted">· {conversation.level}</span>
       </h1>
       <Chat
         conversationId={id}

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import { Nav } from "./nav";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
 });
 
@@ -19,11 +16,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${instrumentSans.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans md:flex-row">
+        <Suspense fallback={<NavShell />}>
+          <Nav />
+        </Suspense>
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-8 md:py-12">{children}</main>
+      </body>
     </html>
   );
+}
+
+function NavShell() {
+  return <div className="h-14 shrink-0 border-b border-line md:h-auto md:w-48 md:border-r md:border-b-0" />;
 }

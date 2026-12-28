@@ -58,6 +58,7 @@ export async function saveWord(word: z.infer<typeof Word>): Promise<{ ok: true }
   const parsed = Word.safeParse(word);
   if (!parsed.success) return { ok: false, error: "Invalid word." };
   await db.insert(vocabulary).values(parsed.data).onConflictDoNothing({ target: vocabulary.lemma });
+  refresh();
   return { ok: true };
 }
 

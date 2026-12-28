@@ -9,15 +9,12 @@ import { formatDate } from "@/lib/format";
 
 export default function ConversationsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-10">
-      <Link href="/" className="text-sm text-zinc-500 underline underline-offset-4">
-        ← Home
-      </Link>
+    <>
       <h1 className="text-2xl font-semibold tracking-tight">Conversations</h1>
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <ConversationList />
       </Suspense>
-    </main>
+    </>
   );
 }
 
@@ -38,18 +35,18 @@ async function ConversationList() {
     .having(sql`sum(${messages.role} = 'user') > 0`)
     .orderBy(desc(conversations.id));
 
-  if (rows.length === 0) return <p className="text-zinc-500">No conversations yet.</p>;
+  if (rows.length === 0) return <p className="text-muted">No conversations yet.</p>;
 
   return (
-    <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="divide-y divide-line">
       {rows.map((c) => (
         <li key={c.id}>
           <Link href={`/chat/${c.id}`} className="flex items-baseline justify-between gap-4 py-3 hover:underline">
             <span>
               {getScenario(c.scenario)?.label ?? c.scenario}{" "}
-              <span className="text-sm text-zinc-500">· {c.level} · {formatDate(c.createdAt)}</span>
+              <span className="text-sm text-muted">· {c.level} · {formatDate(c.createdAt)}</span>
             </span>
-            <span className="text-sm text-zinc-500">
+            <span className="text-sm text-muted">
               {c.mistakes} {c.mistakes === 1 ? "mistake" : "mistakes"}
             </span>
           </Link>
