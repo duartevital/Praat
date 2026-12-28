@@ -91,6 +91,8 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
     void send(text);
   }
 
+  const waiting = busy && messages.at(-1)?.role === "user";
+
   return (
     <div className="flex flex-1 flex-col gap-4">
       <ul className="flex flex-col gap-3">
@@ -103,11 +105,18 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
                   : "max-w-full rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2 break-words"
               }
             >
-              {m.content || <span className="text-muted">…</span>}
+              {m.content || <TypingDots />}
             </div>
             {m.corrections && <CorrectionNote corrections={m.corrections} />}
           </li>
         ))}
+        {waiting && (
+          <li className="flex flex-col items-start">
+            <div className="rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-2">
+              <TypingDots />
+            </div>
+          </li>
+        )}
       </ul>
 
       {error && (
@@ -149,6 +158,22 @@ export function Chat({ conversationId, initialMessages }: { conversationId: numb
         )}
       </form>
     </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <span role="status" className="flex h-6 items-center gap-1">
+      <span className="sr-only">Tutor is typing…</span>
+      {[0, 150, 300].map((delay) => (
+        <span
+          key={delay}
+          aria-hidden
+          style={{ animationDelay: `${delay}ms` }}
+          className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce"
+        />
+      ))}
+    </span>
   );
 }
 
