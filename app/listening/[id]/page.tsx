@@ -2,12 +2,15 @@ import { asc, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { NextStepCard } from "@/app/next-step-card";
 import { Graded, Questions } from "@/app/reading/[id]/questions";
 import { ReadingText } from "@/app/reading/[id]/reading-text";
 import { hasAudio } from "@/lib/audio";
-import { db } from "@/lib/db";
+import { db, getNextStepFacts } from "@/lib/db";
 import { bodyToLines } from "@/lib/dialogue";
 import { compareDictation, pickDictationLines } from "@/lib/dictation";
+import { pickNextStep } from "@/lib/next-step";
+import { listeningTopics, readingTopics, scenarios } from "@/lib/prompts";
 import { dictationAnswers, readingAnswers, readings, vocabulary } from "@/lib/schema";
 import { Dictation, type DictationItem } from "./dictation";
 import { Player } from "./player";
@@ -29,7 +32,10 @@ async function Listening({ params }: { params: Promise<{ id: string }> }) {
   if (!listening) notFound();
   if (listening.kind !== "listening") redirect(`/reading/${id}`);
 
-  const saved = await db.select({ lemma: vocabulary.lemma }).from(vocabulary);
+  const saved = await db
+    .select({ id: vocabulary.id, lemma: vocabulary.lemma, translation: vocabulary.translation, readingId: vocabulary.readingId })
+    .from(vocabulary)
+    .orderBy(asc(vocabulary.id));
   const answers = await db
     .select()
     .from(readingAnswers)
@@ -80,6 +86,64 @@ async function Listening({ params }: { params: Promise<{ id: string }> }) {
           <Dictation listeningId={id} items={dictation} checked={typed.length > 0} />
         </>
       )}
+      {answers.length > 0 && (
+        <Recap
+          correct={answers.filter((a) => a.verdict === "correct").length}
+          total={listening.questions.length}
+          dictation={typed.length > 0 ? dictation : null}
+          words={saved.filter((w) => w.readingId === id)}
+        />
+      )}
+    </>
+  );
+}
+
+async function Recap({
+  correct,
+  total,
+  dictation,
+  words,
+}: {
+  correct: number;
+  total: number;
+  dictation: DictationItem[] | null;
+  words: { id: number; lemma: string; translation: string }[];
+}) {
+  const step = pickNextStep(
+    await getNextStepFacts(),
+    scenarios.map((s) => s.id),
+    readingTopics,
+    listeningTopics,
+  );
+
+  return (
+    <>
+      <h2 className="text-lg font-semibold">Recap</h2>
+      <p className="font-semibold">
+        {correct}/{total} correct
+        {dictation && (
+          <>
+            {" "}
+            · dictation {dictation.reduce((sum, item) => sum + (item.result?.right ?? 0), 0)}/
+            {dictation.reduce((sum, item) => sum + (item.result?.total ?? 0), 0)} words
+          </>
+        )}
+      </p>
+      {words.length === 0 ? (
+        <p className="text-sm text-muted">No words saved from this dialogue.</p>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted">{words.length === 1 ? "1 word" : `${words.length} words`} saved from this dialogue</p>
+          <ul>
+            {words.map((w) => (
+              <li key={w.id}>
+                <span className="font-semibold">{w.lemma}</span> — {w.translation}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <NextStepCard step={step} />
     </>
   );
 }

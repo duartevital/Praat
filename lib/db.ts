@@ -30,7 +30,7 @@ export async function setLevel(level: schema.Level) {
 }
 
 export async function getNextStepFacts(): Promise<NextStepFacts> {
-  const { conversations, messages, mistakes, readings, readingAnswers } = schema;
+  const { conversations, messages, mistakes } = schema;
 
   const conversation = await db
     .select({
@@ -48,7 +48,18 @@ export async function getNextStepFacts(): Promise<NextStepFacts> {
     .limit(1)
     .get();
 
-  const reading = await db
+  const [reading, listening] = await Promise.all([latestText("reading"), latestText("listening")]);
+
+  return {
+    conversation: conversation?.at ? { ...conversation, at: conversation.at } : null,
+    reading,
+    listening,
+  };
+}
+
+async function latestText(kind: (typeof schema.readingKinds)[number]) {
+  const { readings, readingAnswers } = schema;
+  const row = await db
     .select({
       id: readings.id,
       title: readings.title,
@@ -58,29 +69,26 @@ export async function getNextStepFacts(): Promise<NextStepFacts> {
     })
     .from(readings)
     .leftJoin(readingAnswers, eq(readingAnswers.readingId, readings.id))
-    .where(eq(readings.kind, "reading"))
+    .where(eq(readings.kind, kind))
     .groupBy(readings.id)
     .orderBy(desc(readings.id))
     .limit(1)
     .get();
-
-  return {
-    conversation: conversation?.at ? { ...conversation, at: conversation.at } : null,
-    reading: reading ? { id: reading.id, title: reading.title, topic: reading.topic, at: reading.at, graded: reading.answers > 0 } : null,
-  };
+  return row ? { id: row.id, title: row.title, topic: row.topic, at: row.at, graded: row.answers > 0 } : null;
 }
 
 export async function getCounts() {
   const { messages, mistakes, readings, vocabulary } = schema;
-  const [conversations, readingCount, words, mistakeCount] = await Promise.all([
+  const [conversations, readingCount, listeningCount, words, mistakeCount] = await Promise.all([
     db
       .select({ n: countDistinct(messages.conversationId) })
       .from(messages)
       .where(eq(messages.role, "user"))
       .get(),
     db.$count(readings, eq(readings.kind, "reading")),
+    db.$count(readings, eq(readings.kind, "listening")),
     db.$count(vocabulary),
     db.$count(mistakes),
   ]);
-  return { conversations: conversations?.n ?? 0, readings: readingCount, words, mistakes: mistakeCount };
+  return { conversations: conversations?.n ?? 0, readings: readingCount, listenings: listeningCount, words, mistakes: mistakeCount };
 }
