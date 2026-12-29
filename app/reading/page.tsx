@@ -35,6 +35,7 @@ async function ReadingList() {
     })
     .from(readings)
     .leftJoin(readingAnswers, eq(readingAnswers.readingId, readings.id))
+    .where(eq(readings.kind, "reading"))
     .groupBy(readings.id)
     .orderBy(desc(readings.id));
 
