@@ -1,12 +1,13 @@
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Graded, Questions } from "@/app/reading/[id]/questions";
 import { ReadingText } from "@/app/reading/[id]/reading-text";
 import { hasAudio } from "@/lib/audio";
 import { db } from "@/lib/db";
 import { bodyToLines } from "@/lib/dialogue";
-import { readings, vocabulary } from "@/lib/schema";
+import { readingAnswers, readings, vocabulary } from "@/lib/schema";
 import { Player } from "./player";
 
 export default function ListeningDialoguePage({ params }: PageProps<"/listening/[id]">) {
@@ -27,6 +28,11 @@ async function Listening({ params }: { params: Promise<{ id: string }> }) {
   if (listening.kind !== "listening") redirect(`/reading/${id}`);
 
   const saved = await db.select({ lemma: vocabulary.lemma }).from(vocabulary);
+  const answers = await db
+    .select()
+    .from(readingAnswers)
+    .where(eq(readingAnswers.readingId, id))
+    .orderBy(asc(readingAnswers.questionIndex));
 
   return (
     <>
@@ -44,6 +50,12 @@ async function Listening({ params }: { params: Promise<{ id: string }> }) {
           <ReadingText readingId={id} body={listening.body} savedLemmas={saved.map((w) => w.lemma)} />
         </div>
       </details>
+      <h2 className="text-lg font-semibold">Questions</h2>
+      {answers.length > 0 ? (
+        <Graded questions={listening.questions} answers={answers} />
+      ) : (
+        <Questions readingId={id} questions={listening.questions} />
+      )}
     </>
   );
 }
