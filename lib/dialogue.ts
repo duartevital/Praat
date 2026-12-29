@@ -16,6 +16,10 @@ export function bodyToLines(body: string): DialogueLine[] {
     });
 }
 
+export function hasForeignScript(text: string) {
+  return /(?!\p{Script=Latin})\p{L}|(?![0-9])\p{Nd}/u.test(text);
+}
+
 function oneLine(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }

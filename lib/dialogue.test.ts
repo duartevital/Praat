@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bodyToLines, linesToBody } from "./dialogue.ts";
+import { bodyToLines, hasForeignScript, linesToBody } from "./dialogue.ts";
 
 const lines = [
   { speaker: "Sanne", text: "Hoi Tom! Hoe gaat het?" },
@@ -28,4 +28,14 @@ test("line breaks and extra spaces inside a line are flattened", () => {
 
 test("a colon in a name is dropped, so the name still ends at the first colon", () => {
   assert.deepEqual(bodyToLines(linesToBody([{ speaker: "Tom:", text: "Hallo." }])), [{ speaker: "Tom", text: "Hallo." }]);
+});
+
+test("a word in another script is found", () => {
+  assert.equal(hasForeignScript("Dat is acht सात twee..."), true);
+  assert.equal(hasForeignScript("Dat is acht семь twee..."), true);
+  assert.equal(hasForeignScript("Dat is ७ euro."), true);
+});
+
+test("Dutch with accents, digits and punctuation is fine", () => {
+  assert.equal(hasForeignScript("Eén café, twee ideeën… ‘s Avonds om 8 uur kost het € 2,50 – oké?"), false);
 });

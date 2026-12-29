@@ -152,6 +152,7 @@ export function listeningInstructions(level: Level) {
     `The whole dialogue is ${listeningLength[level]} long, in natural spoken Dutch. Most lines are one or two short sentences of 4 to 12 words.`,
     "Write numbers, times, prices and dates as words (e.g. 'half drie', 'twee euro vijftig'), never as digits. No abbreviations.",
     "speaker: the first name only. text: only the words that are said, without the name, stage directions or quotation marks.",
+    "Use only Dutch words, written in the Latin alphabet.",
     "Give the dialogue a short Dutch title.",
     "Then write 3 to 5 comprehension questions in Dutch about the dialogue, in the order the answers appear. Each can be answered in one sentence from the dialogue.",
     "Do not include the answers.",
