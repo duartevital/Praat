@@ -48,8 +48,11 @@ export const verdicts = ["correct", "partly", "wrong"] as const;
 
 export type Verdict = (typeof verdicts)[number];
 
+export const readingKinds = ["reading", "listening"] as const;
+
 export const readings = sqliteTable("readings", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind", { enum: readingKinds }).notNull().default("reading"),
   topic: text("topic").notNull(),
   level: text("level", { enum: levels }).notNull(),
   title: text("title").notNull(),
@@ -67,6 +70,16 @@ export const readingAnswers = sqliteTable("reading_answers", {
   answer: text("answer").notNull(),
   verdict: text("verdict", { enum: verdicts }).notNull(),
   feedback: text("feedback").notNull(),
+  createdAt: createdAt(),
+});
+
+export const dictationAnswers = sqliteTable("dictation_answers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  readingId: integer("reading_id")
+    .notNull()
+    .references(() => readings.id, { onDelete: "cascade" }),
+  lineIndex: integer("line_index").notNull(),
+  answer: text("answer").notNull(),
   createdAt: createdAt(),
 });
 

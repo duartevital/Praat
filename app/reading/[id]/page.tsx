@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { NextStepCard } from "@/app/next-step-card";
@@ -27,6 +27,7 @@ async function Reading({ params }: { params: Promise<{ id: string }> }) {
 
   const reading = await db.select().from(readings).where(eq(readings.id, id)).get();
   if (!reading) notFound();
+  if (reading.kind === "listening") redirect(`/listening/${id}`);
 
   const saved = await db
     .select({ id: vocabulary.id, lemma: vocabulary.lemma, translation: vocabulary.translation, readingId: vocabulary.readingId })

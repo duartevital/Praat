@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided, no code yet._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Step 1 built._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -31,12 +31,18 @@ Call budget for one listening: 1 to write it, 1 for the dialogue audio, up to 3 
 ### 1. Speech call and schema — PR 1
 Files: `lib/ai.ts`, `lib/schema.ts`, `lib/db.ts`, `app/reading/page.tsx`, `app/reading/[id]/page.tsx`.
 - [ ] Look up the free-tier limits for the speech models in AI Studio; note them here
-- [ ] `lib/ai.ts`: `speakDialogue(lines)` (two voices) and `speakLine(line)` (the same voice that speaker has in the dialogue), both returning WAV bytes, `maxRetries: 0`. Gemini voice options stay in this file
+- [x] `lib/ai.ts`: `speakDialogue(lines)` (two voices) and `speakLine(lines, index)` (the same voice that speaker has in the dialogue), both returning WAV bytes, `maxRetries: 0`. Gemini voice options stay in this file
 - [ ] Try one A2 dialogue through a throwaway route (2 to 3 speech calls) and listen: is the Dutch natural, are the voices distinct, how long does it take? Confirm D2 or switch to the lite model
-- [ ] Schema per D1; back up `data/praat.db`, then `npm run db:push`
-- [ ] The reading list, `getNextStepFacts()` and `getCounts()` only see `kind = 'reading'`; `/reading/[id]` redirects to `/listening/[id]` for a listening
+- [x] Schema per D1
+- [ ] After merging: back up `data/praat.db`, then `npm run db:push` in the main checkout
+- [x] The reading list, `getNextStepFacts()` and `getCounts()` only see `kind = 'reading'`; `/reading/[id]` redirects to `/listening/[id]` for a listening
 
 Check: existing readings, answers and saved words are still there after the push; home and `/progress` show the same card and counts as before.
+
+Notes:
+- Voices: the first speaker in a dialogue gets `Kore` (a woman's voice), the second `Puck` (a man's). Step 2's prompt makes the woman speak first.
+- Trial on 2026-12-29 with `gemini-3.8-flash-tts`, an 8-line A2 dialogue (2 calls, by script instead of a route): 23.6 s of two-voice audio came back in 8.1 s as a 1.1 MB WAV (24 kHz, mono, 16-bit); one line took about 3 s. Not yet listened to by me: the files are `data/audio/trial-dialogue.wav` and `data/audio/trial-line-man.wav` in the step 1 worktree. D2 stays as proposed until then.
+- The schema push was run on a copy of the database in each worktree; nothing was lost (3 conversations, 10 messages, 3 mistakes before and after).
 
 ### 2. Generate and listen — PR 2
 Files: `lib/prompts.ts`, `lib/dialogue.ts` (new) and its test, `app/listening/` (`page.tsx`, `actions.ts`, `new-listening.tsx`, `[id]/page.tsx`, `[id]/player.tsx`), `app/api/audio/[id]/route.ts` (new), `app/nav.tsx`.

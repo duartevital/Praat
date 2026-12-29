@@ -58,6 +58,7 @@ export async function getNextStepFacts(): Promise<NextStepFacts> {
     })
     .from(readings)
     .leftJoin(readingAnswers, eq(readingAnswers.readingId, readings.id))
+    .where(eq(readings.kind, "reading"))
     .groupBy(readings.id)
     .orderBy(desc(readings.id))
     .limit(1)
@@ -77,7 +78,7 @@ export async function getCounts() {
       .from(messages)
       .where(eq(messages.role, "user"))
       .get(),
-    db.$count(readings),
+    db.$count(readings, eq(readings.kind, "reading")),
     db.$count(vocabulary),
     db.$count(mistakes),
   ]);
