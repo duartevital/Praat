@@ -6,7 +6,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { describeAiError, hasApiKey, model, MODEL_ID, speakDialogue, speakLine } from "@/lib/ai";
-import { hasAudio, saveAudio } from "@/lib/audio";
+import { hasAudio, readAudio, saveAudio } from "@/lib/audio";
+import { cutLine } from "@/lib/cut-audio";
 import { db, getLevel } from "@/lib/db";
 import { bodyToLines, hasForeignScript, linesToBody } from "@/lib/dialogue";
 import { pickDictationLines } from "@/lib/dictation";
@@ -94,6 +95,10 @@ export async function makeLineAudio(listeningId: number, lineIndex: number): Pro
   const lines = bodyToLines(listening.body);
   if (!pickDictationLines(lines).includes(lineIndex)) return { ok: false, error: "That line is not part of the dictation." };
 
+  if (hasAudio(listeningId) && !hasAudio(listeningId, lineIndex)) {
+    const cut = cutLine(await readAudio(listeningId), lines.map((line) => line.text), lineIndex);
+    if (cut) await saveAudio(cut, listeningId, lineIndex);
+  }
   return makeAudioFile(listeningId, lineIndex, () => speakLine(lines, lineIndex));
 }
 

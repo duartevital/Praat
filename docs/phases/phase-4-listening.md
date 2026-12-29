@@ -12,7 +12,7 @@ Rules:
 - No new dependency: `generateSpeech` (`ai`) and `google.speech()` (`@ai-sdk/google`) are already installed.
 - A step is done when its "Check" list passes, `npm run typecheck`, `npm run lint` and `npm test` pass, and changed pages were looked at with `playwright-cli`.
 
-Call budget for one listening: 1 to write it, 1 for the dialogue audio, up to 3 for dictation audio, 1 to grade. At most 6 calls, 4 of them speech.
+Call budget for one listening: 1 to write it, 1 for the dialogue audio, 1 to grade. Dictation audio is cut from the dialogue audio; only when that is not possible does a line cost its own call, up to 3. Usually 3 calls, at most 6.
 
 ## Open decisions
 
@@ -23,7 +23,7 @@ Call budget for one listening: 1 to write it, 1 for the dialogue audio, up to 3 
 | D3 | What gets generated | Always a dialogue between two people, a woman and a man, so each keeps one fixed voice. Length by level: A1 ~60 words, A2 ~100, B1 ~160, B2 ~220. Topics are everyday situations in a new `listeningTopics` list, plus my own topic. No monologues or news items for now | Step 2 | decided 2026-12-29: as proposed |
 | D4 | Where audio lives | WAV files in `data/audio/` (already git-ignored), named by reading id and line. The file existing means the audio is made; no DB column. About 3 MB per minute | Step 2 | decided 2026-12-29: as proposed |
 | D5 | When speech fails | The text is saved before any audio is made, so a failed speech call loses nothing: show the error, "Try again", and "Use the browser voice" (`speechSynthesis`, nl-NL; hidden if the browser has no Dutch voice). No automatic retries, to spare the free tier | Step 2 | decided 2026-12-29: as proposed |
-| D6 | Dictation | Up to 3 lines from the same dialogue, picked by code (4 to 12 words, spread over the text). Each gets its own audio, made on first play. I type all of them, then one "Check". Words are compared ignoring case, punctuation and accents; each shows as right, wrong, missing or extra. One attempt. Alternative: use the browser voice for these lines, which saves 3 speech calls but sounds worse | Step 4 | decided 2026-12-29: as proposed |
+| D6 | Dictation | Up to 3 lines from the same dialogue, picked by code (4 to 12 words, spread over the text). Each gets its own audio file, cut from the dialogue audio on first play. I type all of them, then one "Check". Words are compared ignoring case, punctuation and accents; each shows as right, wrong, missing or extra. One attempt. Alternative: use the browser voice for these lines, which sounds worse | Step 4 | decided 2026-12-29. Changed the same day: lines are cut from the dialogue audio instead of a speech call each |
 | D7 | Next step | The cycle becomes conversation → reading → listening → conversation. An unfinished reading or listening comes first (the newest if both). A listening is finished once its questions are graded; dictation is optional | Step 5 | decided 2026-12-29: as proposed |
 
 ## Steps
@@ -77,11 +77,15 @@ Files: `lib/dictation.ts` (new) and its test, `app/listening/[id]/dictation.tsx`
 - [x] Dictation section under the questions: play button, speed and text field per line, one "Check"
 - [x] Results show the correct sentence with each word marked, and a score in words; saved in `dictation_answers`
 
-Check: a dictation with one deliberate typo marks only that word; reload shows the result; replaying a line makes no second speech call.
+- [x] `lib/cut-audio.ts` and its test (separate PR, after step 6): cut a line out of the dialogue WAV on first play, speech call only as fallback
+
+Check: a dictation with one deliberate typo marks only that word; reload shows the result; playing a line makes no speech call when the dialogue audio exists.
 
 Notes:
 - With more than 3 suitable lines, the first, the middle and the last are taken, so the same lines come back on every visit without storing them.
 - "Check" works as soon as one line is typed; a line left empty counts as all words missing.
+- Cutting: the speech model gives no timestamps, so `cutLine` finds the pauses and picks the split where the longest pauses fall between lines and each line lasts about as long as its text suggests. If any line's length is still implausible, or there is no dialogue audio, the line gets its own speech call (`speakLine`).
+- Tried on the 4 recordings made so far (44 lines): 3 cut completely, and one falls back because of a line with a Hindi word and slowly read digits. Gemini transcripts of every second clip, all 4 recordings included, showed only that clip's own line.
 - A line whose speech call fails shows the error and offers the browser voice, like the dialogue (D5).
 - The checked view keeps the play buttons, to hear each line again next to its correction.
 
