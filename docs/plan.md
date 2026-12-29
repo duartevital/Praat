@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-29._
 
-**Active phase: Phase 4 (Listening)**: [`phases/phase-4-listening.md`](phases/phase-4-listening.md). Phases 1 to 3 are done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md), [`phases/phase-2-reading.md`](phases/phase-2-reading.md), [`phases/phase-3-ui-and-flow.md`](phases/phase-3-ui-and-flow.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
+**Active phase: Phase 5 (Speaking + voice conversation)**: phase file not written yet. Phases 1 to 4 are done: [`phases/phase-1-text-conversation.md`](phases/phase-1-text-conversation.md), [`phases/phase-2-reading.md`](phases/phase-2-reading.md), [`phases/phase-3-ui-and-flow.md`](phases/phase-3-ui-and-flow.md), [`phases/phase-4-listening.md`](phases/phase-4-listening.md). Each phase gets its own step-by-step file in `docs/phases/` when it becomes active. This file keeps goals, "done when" and status; the phase file keeps the steps.
 
 ## Goal
 
@@ -46,8 +46,8 @@ Free tier notes: rate limits apply; Google may use inputs to improve models. Don
 | 1 | Text conversation | Done |
 | 2 | Reading | Done |
 | 3 | UI and flow | Done |
-| 4 | Listening | Active |
-| 5 | Speaking + voice conversation | Not started |
+| 4 | Listening | Done |
+| 5 | Speaking + voice conversation | Active |
 | 6 | Progress and adaptation | Not started |
 
 ### Phase 0 — Setup

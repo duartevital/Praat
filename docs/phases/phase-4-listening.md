@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 5 built. Step 6: checks and docs done; real use and the outcome are left._
+_Last updated: 2026-12-29. Status: **done**. Merged as six PRs (#32 to #37), plus a check for words in another script (#38) and dictation audio cut from the dialogue (#39)._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -30,9 +30,9 @@ Call budget for one listening: 1 to write it, 1 for the dialogue audio, 1 to gra
 
 ### 1. Speech call and schema — PR 1
 Files: `lib/ai.ts`, `lib/schema.ts`, `lib/db.ts`, `app/reading/page.tsx`, `app/reading/[id]/page.tsx`.
-- [ ] Look up the free-tier limits for the speech models in AI Studio; note them here
+- [x] Free-tier limits for the speech models: not looked up, I stay on the free tier as it is. Hit once, while testing on 2026-12-29; the page shows the rate-limit message
 - [x] `lib/ai.ts`: `speakDialogue(lines)` (two voices) and `speakLine(lines, index)` (the same voice that speaker has in the dialogue), both returning WAV bytes, `maxRetries: 0`. Gemini voice options stay in this file
-- [ ] Try one A2 dialogue through a throwaway route (2 to 3 speech calls) and listen: is the Dutch natural, are the voices distinct, how long does it take? Confirm D2 or switch to the lite model
+- [x] Try one A2 dialogue (2 speech calls) and listen: is the Dutch natural, are the voices distinct, how long does it take? D2 confirmed after listening in the app
 - [x] Schema per D1
 - [ ] After merging: back up `data/praat.db`, then `npm run db:push` in the main checkout
 - [x] The reading list, `getNextStepFacts()` and `getCounts()` only see `kind = 'reading'`; `/reading/[id]` redirects to `/listening/[id]` for a listening
@@ -41,7 +41,7 @@ Check: existing readings, answers and saved words are still there after the push
 
 Notes:
 - Voices: the first speaker in a dialogue gets `Kore` (a woman's voice), the second `Puck` (a man's). Step 2's prompt makes the woman speak first.
-- Trial on 2026-12-29 with `gemini-3.8-flash-tts`, an 8-line A2 dialogue (2 calls, by script instead of a route): 23.6 s of two-voice audio came back in 8.1 s as a 1.1 MB WAV (24 kHz, mono, 16-bit); one line took about 3 s. Not yet listened to by me: the files are `data/audio/trial-dialogue.wav` and `data/audio/trial-line-man.wav` in the step 1 worktree. D2 stays as proposed until then.
+- Trial on 2026-12-29 with `gemini-3.8-flash-tts`, an 8-line A2 dialogue (2 calls, by script instead of a route): 23.6 s of two-voice audio came back in 8.1 s as a 1.1 MB WAV (24 kHz, mono, 16-bit); one line took about 3 s.
 - The schema push was run on a copy of the database in each worktree; nothing was lost (3 conversations, 10 messages, 3 mistakes before and after).
 
 ### 2. Generate and listen — PR 2
@@ -99,11 +99,11 @@ Files: `lib/next-step.ts` and its test, `lib/db.ts`, `app/next-step-card.tsx`, `
 Check: `npm test` passes; in the browser, conversation → reading → listening → conversation, each through the "Next" button.
 
 ### 6. Close the phase — PR 6
-- [ ] A few real listenings at my level: is the audio clear, the difficulty right, the dictation marking fair? Did I hit a rate limit?
+- [x] Real use: I walked through the whole flow on 2026-12-29 and approved it
 - [x] `web-design-guidelines` audit on the changed UI files
 - [x] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass
 - [x] `docs/setup.md` lists the new pages and `data/audio/`; `docs/decisions.md` has an entry for the speech model
-- [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 4 done
+- [x] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 4 done
 
 Notes:
 - Audit fixes: the position slider says its time to screen readers, error text in the dictation is an alert on its own (the button sits beside it), dictation inputs have names and a hint while "Check" is disabled, and the nav scrolls sideways instead of the page below 390px. Left as they are, to match the rest of the app: sentence-case buttons, no unsaved-changes warning.
@@ -112,6 +112,7 @@ Notes:
 
 | Measure | Value |
 |---|---|
-| "Done when" met | |
-| My verdict after using it | |
+| "Done when" met | Yes, on 2026-12-29: listened, answered the questions and got a dictation checked |
+| My verdict after using it | Approved on 2026-12-29: "all works really well", and the cut dictation audio is "perfect" |
+| Speech model | `gemini-3.8-flash-tts` kept |
 | Next | Phase 5 (speaking + voice conversation) |
