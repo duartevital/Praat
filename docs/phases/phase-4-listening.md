@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 3 built._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 4 built._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -71,12 +71,18 @@ Check: answers are graded and still there on reload; grading a normal reading st
 
 ### 4. Dictation — PR 4
 Files: `lib/dictation.ts` (new) and its test, `app/listening/[id]/dictation.tsx` (new), `app/listening/actions.ts`, `app/api/audio/[id]/route.ts`.
-- [ ] `pickDictationLines(lines)` and `compareDictation(expected, typed)`: pure functions (D6)
-- [ ] Tests: exact match; case, punctuation and accents ignored; a wrong, missing and extra word; a missing first word doesn't mark the rest wrong; empty input; a dialogue with fewer than 3 suitable lines
-- [ ] Dictation section under the questions: play button, speed and text field per line, one "Check"
-- [ ] Results show the correct sentence with each word marked, and a score in words; saved in `dictation_answers`
+- [x] `pickDictationLines(lines)` and `compareDictation(expected, typed)`: pure functions (D6)
+- [x] Tests: exact match; case, punctuation and accents ignored; a wrong, missing and extra word; a missing first word doesn't mark the rest wrong; empty input; a dialogue with fewer than 3 suitable lines
+- [x] Dictation section under the questions: play button, speed and text field per line, one "Check"
+- [x] Results show the correct sentence with each word marked, and a score in words; saved in `dictation_answers`
 
 Check: a dictation with one deliberate typo marks only that word; reload shows the result; replaying a line makes no second speech call.
+
+Notes:
+- With more than 3 suitable lines, the first, the middle and the last are taken, so the same lines come back on every visit without storing them.
+- "Check" works as soon as one line is typed; a line left empty counts as all words missing.
+- A line whose speech call fails shows the error and offers the browser voice, like the dialogue (D5).
+- The checked view keeps the play buttons, to hear each line again next to its correction.
 
 ### 5. Into the flow — PR 5
 Files: `lib/next-step.ts` and its test, `lib/db.ts`, `app/next-step-card.tsx`, `app/page.tsx`, `app/progress/page.tsx`, `app/listening/[id]/page.tsx`.

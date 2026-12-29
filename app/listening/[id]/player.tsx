@@ -155,7 +155,7 @@ function BrowserVoicePlayer({ lines }: { lines: DialogueLine[] }) {
   );
 }
 
-function SpeedButtons({ speed, onChange }: { speed: number; onChange: (speed: number) => void }) {
+export function SpeedButtons({ speed, onChange }: { speed: number; onChange: (speed: number) => void }) {
   return (
     <div role="group" aria-label="Speed" className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-muted">Speed</span>
@@ -176,7 +176,7 @@ function SpeedButtons({ speed, onChange }: { speed: number; onChange: (speed: nu
   );
 }
 
-function speakWithBrowserVoice(lines: DialogueLine[], rate: number, onEnd: () => void) {
+export function speakWithBrowserVoice(lines: DialogueLine[], rate: number, onEnd: () => void) {
   const voice = dutchVoice();
   const speakers = [...new Set(lines.map((line) => line.speaker))];
   speechSynthesis.cancel();
@@ -185,7 +185,7 @@ function speakWithBrowserVoice(lines: DialogueLine[], rate: number, onEnd: () =>
     utterance.lang = "nl-NL";
     if (voice) utterance.voice = voice;
     utterance.rate = rate;
-    utterance.pitch = speakers.indexOf(line.speaker) === 0 ? 1.2 : 0.8;
+    if (speakers.length > 1) utterance.pitch = speakers.indexOf(line.speaker) === 0 ? 1.2 : 0.8;
     if (i === lines.length - 1) {
       utterance.onend = onEnd;
       utterance.onerror = onEnd;
@@ -199,7 +199,7 @@ function dutchVoice() {
   return voices.find((voice) => voice.lang.replace("_", "-") === "nl-NL") ?? voices[0];
 }
 
-function useHasDutchVoice() {
+export function useHasDutchVoice() {
   return useSyncExternalStore(
     (onChange) => {
       if (!("speechSynthesis" in window)) return () => {};

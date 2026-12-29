@@ -7,7 +7,10 @@ export async function GET(request: Request, { params }: RouteContext<"/api/audio
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id < 1) return new Response(null, { status: 404 });
 
-  const file = await readFile(audioFile(id)).catch(() => null);
+  const line = new URL(request.url).searchParams.get("line");
+  if (line !== null && !/^\d+$/.test(line)) return new Response(null, { status: 404 });
+
+  const file = await readFile(audioFile(id, line === null ? undefined : Number(line))).catch(() => null);
   if (!file) return new Response(null, { status: 404 });
 
   const headers = { "Content-Type": "audio/wav", "Accept-Ranges": "bytes" };
