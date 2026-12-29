@@ -5,12 +5,13 @@ import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { describeAiError, hasApiKey, model, MODEL_ID, speakDialogue } from "@/lib/ai";
+import { describeAiError, hasApiKey, model, MODEL_ID, speakDialogue, speakLine } from "@/lib/ai";
 import { hasAudio, saveAudio } from "@/lib/audio";
 import { db, getLevel } from "@/lib/db";
 import { bodyToLines, linesToBody } from "@/lib/dialogue";
+import { pickDictationLines } from "@/lib/dictation";
 import { listeningInstructions, listeningPrompt } from "@/lib/prompts";
-import { readings } from "@/lib/schema";
+import { dictationAnswers, readings } from "@/lib/schema";
 
 const Listening = z.object({
   title: z.string().min(1),
@@ -53,23 +54,66 @@ export async function createListening(_prev: CreateListeningState, formData: For
   redirect(`/listening/${id}`);
 }
 
-export async function makeAudio(listeningId: number): Promise<{ ok: true } | { ok: false; error: string }> {
-  const listening = await db
+type Result = { ok: true } | { ok: false; error: string };
+
+function findListening(listeningId: number) {
+  return db
     .select({ body: readings.body })
     .from(readings)
     .where(and(eq(readings.id, listeningId), eq(readings.kind, "listening")))
     .get();
+}
+
+async function makeAudioFile(listeningId: number, lineIndex: number | undefined, speak: () => Promise<Uint8Array>): Promise<Result> {
+  if (hasAudio(listeningId, lineIndex)) return { ok: true };
+  if (!hasApiKey()) return { ok: false, error: missingKey };
+  try {
+    await saveAudio(await speak(), listeningId, lineIndex);
+  } catch (error) {
+    console.error("[ai]", error);
+    return { ok: false, error: describeAiError(error) };
+  }
+  return { ok: true };
+}
+
+export async function makeAudio(listeningId: number): Promise<Result> {
+  const listening = await findListening(listeningId);
   if (!listening) return { ok: false, error: "Listening not found." };
 
-  if (!hasAudio(listeningId)) {
-    if (!hasApiKey()) return { ok: false, error: missingKey };
-    try {
-      await saveAudio(await speakDialogue(bodyToLines(listening.body)), listeningId);
-    } catch (error) {
-      console.error("[ai]", error);
-      return { ok: false, error: describeAiError(error) };
-    }
+  const result = await makeAudioFile(listeningId, undefined, () => speakDialogue(bodyToLines(listening.body)));
+  if (result.ok) refresh();
+  return result;
+}
+
+export async function makeLineAudio(listeningId: number, lineIndex: number): Promise<Result> {
+  const listening = await findListening(listeningId);
+  if (!listening) return { ok: false, error: "Listening not found." };
+  const lines = bodyToLines(listening.body);
+  if (!pickDictationLines(lines).includes(lineIndex)) return { ok: false, error: "That line is not part of the dictation." };
+
+  return makeAudioFile(listeningId, lineIndex, () => speakLine(lines, lineIndex));
+}
+
+const DictationAnswers = z.array(z.string().trim().max(500));
+
+export async function checkDictation(listeningId: number, answers: string[]): Promise<Result> {
+  const parsed = DictationAnswers.safeParse(answers);
+  const listening = await findListening(listeningId);
+  if (!listening) return { ok: false, error: "Listening not found." };
+  const picked = pickDictationLines(bodyToLines(listening.body));
+  if (!parsed.success || parsed.data.length !== picked.length || parsed.data.every((answer) => answer === "")) {
+    return { ok: false, error: "Type what you hear first." };
   }
+  const done = await db
+    .select({ id: dictationAnswers.id })
+    .from(dictationAnswers)
+    .where(eq(dictationAnswers.readingId, listeningId))
+    .get();
+  if (done) return { ok: false, error: "This dictation is already checked." };
+
+  await db
+    .insert(dictationAnswers)
+    .values(picked.map((lineIndex, i) => ({ readingId: listeningId, lineIndex, answer: parsed.data[i] })));
   refresh();
   return { ok: true };
 }
