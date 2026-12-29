@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-15._
+_Last updated: 2026-12-29._
 
 Living log of non-obvious choices. Newest first. Keep each entry short: what, why, alternatives rejected.
 
@@ -14,6 +14,12 @@ Format:
 ```
 
 ---
+
+## 2026-12-29 — Gemini TTS for listening audio
+**Decision:** Speech comes from `gemini-3.8-flash-tts` through `generateSpeech` (`ai`) and `google.speech()` (`@ai-sdk/google`), only in `lib/ai.ts`. Two fixed voices: the first speaker gets `Kore`, the second `Puck`. Audio is made once per listening, on a click, and kept as WAV in `data/audio/`. When a speech call fails, the page offers the browser's `speechSynthesis` (nl-NL).
+**Why:** Same provider and key as the text model and no new dependency. It speaks Dutch, does two speakers in one call and is free on the free tier. Keeping the file means replaying and changing speed cost no call.
+**Rejected:** The browser voice as the main voice (quality depends on the installed voices, and there is often only one Dutch voice). A separate TTS provider (another key and dependency). `gemini-3.8-flash-lite-tts` stays the fallback if limits or speed become a problem.
+**Trade-offs:** Google does not publish free-tier limits for the speech models. WAV is about 3 MB per minute of audio.
 
 ## 2026-12-15 — Node's built-in test runner
 **Decision:** Tests use `node:test`, run with `npm test` (`node --test "lib/**/*.test.ts"`). Node runs the TypeScript files directly; tested modules import only types and use relative `.ts` imports (`allowImportingTsExtensions` in `tsconfig.json`). Only pure logic gets tests (first: the Phase 3 next-step rules); pages are checked in the browser.

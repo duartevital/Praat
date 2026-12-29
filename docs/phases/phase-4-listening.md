@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 5 built; step 6 (real use, close) is left._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 5 built. Step 6: checks and docs done; real use and the outcome are left._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -95,10 +95,13 @@ Check: `npm test` passes; in the browser, conversation → reading → listening
 
 ### 6. Close the phase — PR 6
 - [ ] A few real listenings at my level: is the audio clear, the difficulty right, the dictation marking fair? Did I hit a rate limit?
-- [ ] `web-design-guidelines` audit on the changed UI files
-- [ ] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass
-- [ ] `docs/setup.md` lists the new pages and `data/audio/`; `docs/decisions.md` has an entry for the speech model
+- [x] `web-design-guidelines` audit on the changed UI files
+- [x] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass
+- [x] `docs/setup.md` lists the new pages and `data/audio/`; `docs/decisions.md` has an entry for the speech model
 - [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 4 done
+
+Notes:
+- Audit fixes: the position slider says its time to screen readers, error text in the dictation is an alert on its own (the button sits beside it), dictation inputs have names and a hint while "Check" is disabled, and the nav scrolls sideways instead of the page below 390px. Left as they are, to match the rest of the app: sentence-case buttons, no unsaved-changes warning.
 
 ## Outcome
 
