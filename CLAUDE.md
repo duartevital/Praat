@@ -33,7 +33,7 @@ Detail lives in `docs/plan.md`; this is the orientation.
 
 ## Current state
 
-Phases 1 and 2 done. Phase 1: streaming chat with scenarios, inline corrections, `/conversations`, `/mistakes`, `/level` with placement check. Phase 2: `/reading` generates texts, tapping a word translates it, `/vocabulary` lists saved words, questions are AI-graded. Model is `gemini-3.5-flash-lite`, kept after real use. Phase 3 (UI and flow) active: plan in `docs/phases/phase-3-ui-and-flow.md`, decisions D1 to D8 taken, steps implemented in open PRs #20 to #27 (not merged).
+Phases 1 to 3 done. Phase 1: streaming chat with scenarios, inline corrections, `/conversations`, `/mistakes`, `/level` with placement check. Phase 2: `/reading` generates texts, tapping a word translates it, `/vocabulary` lists saved words, questions are AI-graded. Model is `gemini-3.5-flash-lite`, kept after real use. Phase 3: home is the tutor with one next step, recaps, `/progress`. Phase 4 (listening) active: plan in `docs/phases/phase-4-listening.md`, decisions D1 to D7 taken, no code yet.
 
 Commands: `npm install`, `npm run dev` (http://localhost:3000), `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run db:push` (apply `lib/schema.ts` to `data/praat.db`). Test route: `/api/test`.
 

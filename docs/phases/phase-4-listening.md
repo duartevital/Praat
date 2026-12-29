@@ -1,0 +1,92 @@
+# Phase 4: Listening
+
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided, no code yet._
+
+Goal and "done when" are in `docs/plan.md`. This file holds the steps.
+
+Rules:
+- One PR per step, in order. Each PR leaves the app usable; stopping after any PR is fine.
+- Model calls only on a click: write a dialogue, make audio, check answers. Never on render, and never from a GET route.
+- Audio is made once and kept on disk. Replaying or changing speed costs no call.
+- Dictation is checked by plain code, not the model (`docs/decisions.md`, "AI only where it needs language understanding").
+- No new dependency: `generateSpeech` (`ai`) and `google.speech()` (`@ai-sdk/google`) are already installed.
+- A step is done when its "Check" list passes, `npm run typecheck`, `npm run lint` and `npm test` pass, and changed pages were looked at with `playwright-cli`.
+
+Call budget for one listening: 1 to write it, 1 for the dialogue audio, up to 3 for dictation audio, 1 to grade. At most 6 calls, 4 of them speech.
+
+## Open decisions
+
+| # | Question | Proposal | Needed by | Status |
+|---|---|---|---|---|
+| D1 | Schema | Reuse `readings`: a listening is a reading with audio. New column `kind` (`reading` / `listening`, default `reading`); `body` holds the dialogue, one `Name: text` line per paragraph. Questions, `reading_answers`, grading and saved words then work unchanged. One new table, `dictation_answers` (id, readingId, lineIndex, answer, createdAt); its score is computed, not stored. Cost: queries that list or count readings must filter on `kind`. Alternative: separate `listenings` and `listening_answers` tables, cleaner names but a copy of the reading code | Step 1 | decided 2026-12-29: as proposed |
+| D2 | Speech model | `gemini-3.8-flash-tts`: supports Dutch and two speakers, free on the free tier (Google docs, 2026-12-28). If its limits are too tight or it is too slow, `gemini-3.8-flash-lite-tts`. Google does not publish free-tier limits for either; they show in the AI Studio dashboard | Step 1 | decided 2026-12-29: as proposed |
+| D3 | What gets generated | Always a dialogue between two people, a woman and a man, so each keeps one fixed voice. Length by level: A1 ~60 words, A2 ~100, B1 ~160, B2 ~220. Topics are everyday situations in a new `listeningTopics` list, plus my own topic. No monologues or news items for now | Step 2 | decided 2026-12-29: as proposed |
+| D4 | Where audio lives | WAV files in `data/audio/` (already git-ignored), named by reading id and line. The file existing means the audio is made; no DB column. About 3 MB per minute | Step 2 | decided 2026-12-29: as proposed |
+| D5 | When speech fails | The text is saved before any audio is made, so a failed speech call loses nothing: show the error, "Try again", and "Use the browser voice" (`speechSynthesis`, nl-NL; hidden if the browser has no Dutch voice). No automatic retries, to spare the free tier | Step 2 | decided 2026-12-29: as proposed |
+| D6 | Dictation | Up to 3 lines from the same dialogue, picked by code (4 to 12 words, spread over the text). Each gets its own audio, made on first play. I type all of them, then one "Check". Words are compared ignoring case, punctuation and accents; each shows as right, wrong, missing or extra. One attempt. Alternative: use the browser voice for these lines, which saves 3 speech calls but sounds worse | Step 4 | decided 2026-12-29: as proposed |
+| D7 | Next step | The cycle becomes conversation → reading → listening → conversation. An unfinished reading or listening comes first (the newest if both). A listening is finished once its questions are graded; dictation is optional | Step 5 | decided 2026-12-29: as proposed |
+
+## Steps
+
+### 1. Speech call and schema — PR 1
+Files: `lib/ai.ts`, `lib/schema.ts`, `lib/db.ts`, `app/reading/page.tsx`, `app/reading/[id]/page.tsx`.
+- [ ] Look up the free-tier limits for the speech models in AI Studio; note them here
+- [ ] `lib/ai.ts`: `speakDialogue(lines)` (two voices) and `speakLine(line)` (the same voice that speaker has in the dialogue), both returning WAV bytes, `maxRetries: 0`. Gemini voice options stay in this file
+- [ ] Try one A2 dialogue through a throwaway route (2 to 3 speech calls) and listen: is the Dutch natural, are the voices distinct, how long does it take? Confirm D2 or switch to the lite model
+- [ ] Schema per D1; back up `data/praat.db`, then `npm run db:push`
+- [ ] The reading list, `getNextStepFacts()` and `getCounts()` only see `kind = 'reading'`; `/reading/[id]` redirects to `/listening/[id]` for a listening
+
+Check: existing readings, answers and saved words are still there after the push; home and `/progress` show the same card and counts as before.
+
+### 2. Generate and listen — PR 2
+Files: `lib/prompts.ts`, `lib/dialogue.ts` (new) and its test, `app/listening/` (`page.tsx`, `actions.ts`, `new-listening.tsx`, `[id]/page.tsx`, `[id]/player.tsx`), `app/api/audio/[id]/route.ts` (new), `app/nav.tsx`.
+- [ ] `listeningTopics`, `listeningInstructions(level)`, `listeningPrompt(topic)` (D3). Numbers written as words, so dictation has one right spelling
+- [ ] `createListening`: one structured call returning `{ title, lines: [{ speaker, text }], questions }`, saved, then redirect. Same shape as `createReading`
+- [ ] `lib/dialogue.ts`: lines to `body` and back, with tests
+- [ ] `/listening`: topic picker and past listenings with scores. "Listen" in the nav, between Read and Words
+- [ ] `/listening/[id]`: "Make audio" calls a server action that writes the file; `GET /api/audio/[id]` only serves existing files
+- [ ] Player: play/pause, seek, back 5 seconds, speed 0.6× / 0.8× / 1× through `playbackRate`
+- [ ] Failure path per D5
+- [ ] Transcript closed behind "Show transcript"; open, it uses `ReadingText`, so tapping and saving words works
+
+Check: a new listening plays with two voices; seeking works; changing speed or reloading makes no speech call; with a wrong speech model ID the error shows and the browser voice plays; five nav items fit at 390px.
+
+### 3. Questions — PR 3
+Files: `app/reading/[id]/questions.tsx`, `app/reading/[id]/page.tsx`, `app/listening/[id]/page.tsx`.
+- [ ] The question form and the graded view shared by both pages, `gradeReading` unchanged
+- [ ] The listening list shows the score
+
+Check: answers are graded and still there on reload; grading a normal reading still works.
+
+### 4. Dictation — PR 4
+Files: `lib/dictation.ts` (new) and its test, `app/listening/[id]/dictation.tsx` (new), `app/listening/actions.ts`, `app/api/audio/[id]/route.ts`.
+- [ ] `pickDictationLines(lines)` and `compareDictation(expected, typed)`: pure functions (D6)
+- [ ] Tests: exact match; case, punctuation and accents ignored; a wrong, missing and extra word; a missing first word doesn't mark the rest wrong; empty input; a dialogue with fewer than 3 suitable lines
+- [ ] Dictation section under the questions: play button, speed and text field per line, one "Check"
+- [ ] Results show the correct sentence with each word marked, and a score in words; saved in `dictation_answers`
+
+Check: a dictation with one deliberate typo marks only that word; reload shows the result; replaying a line makes no second speech call.
+
+### 5. Into the flow — PR 5
+Files: `lib/next-step.ts` and its test, `lib/db.ts`, `app/next-step-card.tsx`, `app/page.tsx`, `app/progress/page.tsx`, `app/listening/[id]/page.tsx`.
+- [ ] `pickNextStep` per D7. The existing "last was a reading" tests change, since a listening now follows a reading
+- [ ] Next-step card: "Listen to a dialogue: <topic>" and "Finish your listening: <title>"
+- [ ] Recap on a graded listening: question score, dictation score if done, words saved, "Next"
+- [ ] Home gets a "Listen to a dialogue" link; home and `/progress` count listenings
+
+Check: `npm test` passes; in the browser, conversation → reading → listening → conversation, each through the "Next" button.
+
+### 6. Close the phase — PR 6
+- [ ] A few real listenings at my level: is the audio clear, the difficulty right, the dictation marking fair? Did I hit a rate limit?
+- [ ] `web-design-guidelines` audit on the changed UI files
+- [ ] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass
+- [ ] `docs/setup.md` lists the new pages and `data/audio/`; `docs/decisions.md` has an entry for the speech model
+- [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 4 done
+
+## Outcome
+
+| Measure | Value |
+|---|---|
+| "Done when" met | |
+| My verdict after using it | |
+| Next | Phase 5 (speaking + voice conversation) |

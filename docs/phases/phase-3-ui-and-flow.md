@@ -1,6 +1,6 @@
 # Phase 3: UI and flow
 
-_Last updated: 2026-12-15. Status: **active**. D1 to D8 decided. Steps 1 to 7 and the step 8 checks are implemented in open PRs (#20 to #27), not merged; Outcome waits for my verdict._
+_Last updated: 2026-12-28. Status: **done**. Merged as one PR (#29, replacing the per-step PRs #20 to #27), plus a typing bubble in the chat (#30)._
 
 Goal and "done when" are in `docs/plan.md`. Target look and flow: the [mockup](https://claude.ai/artifact/Bp7n1r72KG3ary4Hc4k69z). This file holds the steps.
 
@@ -87,12 +87,12 @@ Check: counts match the DB (compare with the list pages); empty DB shows zeros, 
 - [x] `web-design-guidelines` audit on the changed UI files; fix what's worth fixing, note the rest
 - [x] `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` pass
 - [x] `docs/setup.md` lists `/progress` and the recap route
-- [ ] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 3 done
+- [x] Outcome filled in; `docs/plan.md` and `CLAUDE.md` mark Phase 3 done
 
 ## Outcome
 
 | Measure | Value |
 |---|---|
-| "Done when" met | |
-| My verdict after using it | |
+| "Done when" met | Yes: full walk from an empty DB on 2026-12-15 (level step → home → conversation → recap → reading → recap) |
+| My verdict after using it | Closed by me on 2026-12-28, no notes recorded |
 | Next | Phase 4 (listening) |
