@@ -126,6 +126,42 @@ export function readingPrompt(topic: string) {
   return `Topic: ${topic}`;
 }
 
+export const listeningTopics = [
+  "At the supermarket",
+  "In a café",
+  "At the train station",
+  "Making an appointment",
+  "Meeting a neighbour",
+  "Weekend plans",
+  "At work",
+  "Asking for directions",
+] as const;
+
+const listeningLength: Record<Level, string> = {
+  A1: "about 60 words",
+  A2: "about 100 words",
+  B1: "about 160 words",
+  B2: "about 220 words",
+};
+
+export function listeningInstructions(level: Level) {
+  return [
+    "You write short Dutch dialogues that a learner of Dutch will listen to.",
+    `The learner's CEFR level is ${level}. Use vocabulary and grammar that fit this level; a few slightly harder words are fine.`,
+    "The dialogue is between exactly two people, a woman and a man, in an everyday situation. Give each a common Dutch first name. The woman speaks first and they take turns.",
+    `The whole dialogue is ${listeningLength[level]} long, in natural spoken Dutch. Most lines are one or two short sentences of 4 to 12 words.`,
+    "Write numbers, times, prices and dates as words (e.g. 'half drie', 'twee euro vijftig'), never as digits. No abbreviations.",
+    "speaker: the first name only. text: only the words that are said, without the name, stage directions or quotation marks.",
+    "Give the dialogue a short Dutch title.",
+    "Then write 3 to 5 comprehension questions in Dutch about the dialogue, in the order the answers appear. Each can be answered in one sentence from the dialogue.",
+    "Do not include the answers.",
+  ].join("\n");
+}
+
+export function listeningPrompt(topic: string) {
+  return `Situation: ${topic}`;
+}
+
 export function explainInstructions() {
   return [
     "You explain single Dutch words to an English-speaking learner of Dutch.",

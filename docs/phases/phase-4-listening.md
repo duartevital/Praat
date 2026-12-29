@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Step 1 built._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 and 2 built._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -45,17 +45,22 @@ Notes:
 - The schema push was run on a copy of the database in each worktree; nothing was lost (3 conversations, 10 messages, 3 mistakes before and after).
 
 ### 2. Generate and listen — PR 2
-Files: `lib/prompts.ts`, `lib/dialogue.ts` (new) and its test, `app/listening/` (`page.tsx`, `actions.ts`, `new-listening.tsx`, `[id]/page.tsx`, `[id]/player.tsx`), `app/api/audio/[id]/route.ts` (new), `app/nav.tsx`.
-- [ ] `listeningTopics`, `listeningInstructions(level)`, `listeningPrompt(topic)` (D3). Numbers written as words, so dictation has one right spelling
-- [ ] `createListening`: one structured call returning `{ title, lines: [{ speaker, text }], questions }`, saved, then redirect. Same shape as `createReading`
-- [ ] `lib/dialogue.ts`: lines to `body` and back, with tests
-- [ ] `/listening`: topic picker and past listenings with scores. "Listen" in the nav, between Read and Words
-- [ ] `/listening/[id]`: "Make audio" calls a server action that writes the file; `GET /api/audio/[id]` only serves existing files
-- [ ] Player: play/pause, seek, back 5 seconds, speed 0.6× / 0.8× / 1× through `playbackRate`
-- [ ] Failure path per D5
-- [ ] Transcript closed behind "Show transcript"; open, it uses `ReadingText`, so tapping and saving words works
+Files: `lib/prompts.ts`, `lib/dialogue.ts` (new) and its test, `lib/audio.ts` (new: where the files live), `app/listening/` (`page.tsx`, `actions.ts`, `new-listening.tsx`, `[id]/page.tsx`, `[id]/player.tsx`), `app/api/audio/[id]/route.ts` (new), `app/nav.tsx`.
+- [x] `listeningTopics`, `listeningInstructions(level)`, `listeningPrompt(topic)` (D3). Numbers written as words, so dictation has one right spelling
+- [x] `createListening`: one structured call returning `{ title, lines: [{ speaker, text }], questions }`, saved, then redirect. Same shape as `createReading`
+- [x] `lib/dialogue.ts`: lines to `body` and back, with tests
+- [x] `/listening`: topic picker and past listenings (scores come with step 3). "Listen" in the nav, between Read and Words
+- [x] `/listening/[id]`: "Make audio" calls a server action that writes the file; `GET /api/audio/[id]` only serves existing files
+- [x] Player: play/pause, seek, back 5 seconds, speed 0.6× / 0.8× / 1× through `playbackRate`
+- [x] Failure path per D5
+- [x] Transcript closed behind "Show transcript"; open, it uses `ReadingText`, so tapping and saving words works
 
 Check: a new listening plays with two voices; seeking works; changing speed or reloading makes no speech call; with a wrong speech model ID the error shows and the browser voice plays; five nav items fit at 390px.
+
+Notes:
+- The route answers `Range` requests, which browsers rely on for seeking.
+- The browser voice is offered only after a failed speech call, and it is not remembered: after a reload the page offers "Make audio" again.
+- The nav got tighter spacing below `md` so five items fit at 390px (they do not fit at 360px).
 
 ### 3. Questions — PR 3
 Files: `app/reading/[id]/questions.tsx`, `app/reading/[id]/page.tsx`, `app/listening/[id]/page.tsx`.
