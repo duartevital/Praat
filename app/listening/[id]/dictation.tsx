@@ -66,6 +66,7 @@ export function Dictation({ listeningId, items, checked }: { listeningId: number
         <div key={item.index} className="flex flex-col gap-2">
           <LinePlayer listeningId={listeningId} item={item} label={`Line ${i + 1}`} />
           <input
+            name={`line-${i + 1}`}
             lang="nl"
             value={answers[i]}
             onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))}
@@ -92,6 +93,7 @@ export function Dictation({ listeningId, items, checked }: { listeningId: number
       >
         {checking ? "Checking…" : "Check dictation"}
       </button>
+      {!started && <p className="text-sm text-muted">Type at least one line to check.</p>}
     </form>
   );
 }
@@ -159,14 +161,16 @@ function LinePlayer({ listeningId, item, label }: { listeningId: number; item: D
         <SpeedButtons speed={speed} onChange={changeSpeed} />
       </div>
       {error && !browserVoice && (
-        <p role="alert" className="flex flex-wrap items-center gap-3 text-sm text-correction">
-          {error}
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <p role="alert" className="text-correction">
+            {error}
+          </p>
           {hasDutchVoice && (
-            <button type="button" onClick={() => setBrowserVoice(true)} className={`${smallButton} text-ink`}>
+            <button type="button" onClick={() => setBrowserVoice(true)} className={smallButton}>
               Use the browser voice
             </button>
           )}
-        </p>
+        </div>
       )}
     </div>
   );

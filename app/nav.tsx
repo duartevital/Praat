@@ -17,7 +17,7 @@ export function Nav() {
   return (
     <nav
       aria-label="Main"
-      className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-0.5 border-b border-line bg-ground px-3 md:h-screen md:w-48 md:flex-col md:items-stretch md:gap-1 md:border-r md:border-b-0 md:py-8"
+      className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-0.5 border-b border-line bg-ground px-3 max-md:overflow-x-auto md:h-screen md:w-48 md:flex-col md:items-stretch md:gap-1 md:border-r md:border-b-0 md:py-8"
     >
       <Link href="/" className="mr-auto px-2 text-lg font-semibold tracking-tight text-accent md:mr-0 md:mb-6">
         Praat

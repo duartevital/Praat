@@ -13,7 +13,7 @@ export function NewListening() {
   return (
     <form action={action} className="flex flex-col gap-3">
       {state && (
-        <p className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
+        <p role="alert" className="rounded-lg border border-correction-line bg-correction-soft px-4 py-2 text-sm text-correction">
           {state.error}
         </p>
       )}

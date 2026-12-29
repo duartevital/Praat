@@ -67,7 +67,7 @@ function AudioPlayer({ src }: { src: string }) {
           {playing ? "Pause" : "Play"}
         </button>
         <button type="button" onClick={() => seek(time - 5)} className={secondary}>
-          Back 5 s
+          Back 5&nbsp;s
         </button>
         <span className="text-sm text-muted tabular-nums">
           {clock(time)} / {clock(duration)}
@@ -76,6 +76,7 @@ function AudioPlayer({ src }: { src: string }) {
       <input
         type="range"
         aria-label="Position"
+        aria-valuetext={`${clock(time)} of ${clock(duration)}`}
         min={0}
         max={duration || 1}
         step={0.1}
