@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 and 2 built._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 3 built._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -64,8 +64,8 @@ Notes:
 
 ### 3. Questions — PR 3
 Files: `app/reading/[id]/questions.tsx`, `app/reading/[id]/page.tsx`, `app/listening/[id]/page.tsx`.
-- [ ] The question form and the graded view shared by both pages, `gradeReading` unchanged
-- [ ] The listening list shows the score
+- [x] The question form and the graded view shared by both pages, `gradeReading` unchanged
+- [x] The listening list shows the score
 
 Check: answers are graded and still there on reload; grading a normal reading still works.
 

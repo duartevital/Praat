@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { readingAnswers, Verdict } from "@/lib/schema";
 import { gradeReading } from "../actions";
 
 export function Questions({ readingId, questions }: { readingId: number; questions: string[] }) {
@@ -54,5 +55,31 @@ export function Questions({ readingId, questions }: { readingId: number; questio
       </button>
       {!complete && <p className="text-sm text-muted">Answer every question to check.</p>}
     </form>
+  );
+}
+
+const verdictLabel: Record<Verdict, { text: string; className: string }> = {
+  correct: { text: "✓ Correct", className: "text-accent" },
+  partly: { text: "~ Partly", className: "text-correction" },
+  wrong: { text: "✗ Wrong", className: "text-correction" },
+};
+
+export function Graded({ questions, answers }: { questions: string[]; answers: (typeof readingAnswers.$inferSelect)[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-4">
+        {answers.map((a) => (
+          <li key={a.id} className="flex flex-col gap-1">
+            <span>
+              {a.questionIndex + 1}. {questions[a.questionIndex]}
+            </span>
+            <span className="rounded-lg border border-line bg-surface px-3 py-2">{a.answer || "(no answer)"}</span>
+            <span className={`text-sm ${verdictLabel[a.verdict].className}`}>
+              {verdictLabel[a.verdict].text}: <span className="text-muted">{a.feedback}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
