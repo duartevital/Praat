@@ -8,7 +8,7 @@ import { z } from "zod";
 import { describeAiError, hasApiKey, model, MODEL_ID, speakDialogue, speakLine } from "@/lib/ai";
 import { hasAudio, saveAudio } from "@/lib/audio";
 import { db, getLevel } from "@/lib/db";
-import { bodyToLines, linesToBody } from "@/lib/dialogue";
+import { bodyToLines, hasForeignScript, linesToBody } from "@/lib/dialogue";
 import { pickDictationLines } from "@/lib/dictation";
 import { listeningInstructions, listeningPrompt } from "@/lib/prompts";
 import { dictationAnswers, readings } from "@/lib/schema";
@@ -41,6 +41,9 @@ export async function createListening(_prev: CreateListeningState, formData: For
     const body = linesToBody(output.lines);
     if (new Set(bodyToLines(body).map((line) => line.speaker)).size !== 2) {
       return { error: "The dialogue did not come back with two speakers. Try again." };
+    }
+    if (hasForeignScript([output.title, body, ...output.questions].join(" "))) {
+      return { error: "The dialogue came back with a word that isn't Dutch. Try again." };
     }
     const [row] = await db
       .insert(readings)

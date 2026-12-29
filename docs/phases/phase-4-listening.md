@@ -60,6 +60,7 @@ Check: a new listening plays with two voices; seeking works; changing speed or r
 Notes:
 - The route answers `Range` requests, which browsers rely on for seeking.
 - The browser voice is offered only after a failed speech call, and it is not remembered: after a reload the page offers "Make audio" again.
+- The model once put a Hindi word in a dialogue ("Dat is acht सात twee"). `createListening` now refuses a result with letters or digits from another script and asks to try again, before anything is saved; the prompt asks for Dutch words only. It does not retry by itself, to spare the free tier.
 - The nav got tighter spacing below `md` so five items fit at 390px (they do not fit at 360px).
 
 ### 3. Questions — PR 3
