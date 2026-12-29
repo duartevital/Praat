@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { NextStepCard } from "@/app/next-step-card";
 import { db, getNextStepFacts } from "@/lib/db";
 import { pickNextStep } from "@/lib/next-step";
-import { getScenario, readingTopics, scenarios } from "@/lib/prompts";
+import { getScenario, listeningTopics, readingTopics, scenarios } from "@/lib/prompts";
 import { conversations, messages, mistakes } from "@/lib/schema";
 
 const SHOWN = 3;
@@ -40,6 +40,7 @@ async function Recap({ params }: { params: Promise<{ id: string }> }) {
     await getNextStepFacts(),
     scenarios.map((s) => s.id),
     readingTopics,
+    listeningTopics,
   );
 
   return (

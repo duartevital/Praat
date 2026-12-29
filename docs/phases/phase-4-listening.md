@@ -1,6 +1,6 @@
 # Phase 4: Listening
 
-_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 4 built._
+_Last updated: 2026-12-29. Status: **active**. D1 to D7 decided. Steps 1 to 5 built; step 6 (real use, close) is left._
 
 Goal and "done when" are in `docs/plan.md`. This file holds the steps.
 
@@ -85,11 +85,11 @@ Notes:
 - The checked view keeps the play buttons, to hear each line again next to its correction.
 
 ### 5. Into the flow — PR 5
-Files: `lib/next-step.ts` and its test, `lib/db.ts`, `app/next-step-card.tsx`, `app/page.tsx`, `app/progress/page.tsx`, `app/listening/[id]/page.tsx`.
-- [ ] `pickNextStep` per D7. The existing "last was a reading" tests change, since a listening now follows a reading
-- [ ] Next-step card: "Listen to a dialogue: <topic>" and "Finish your listening: <title>"
-- [ ] Recap on a graded listening: question score, dictation score if done, words saved, "Next"
-- [ ] Home gets a "Listen to a dialogue" link; home and `/progress` count listenings
+Files: `lib/next-step.ts` and its test, `lib/db.ts`, `app/next-step-card.tsx`, `app/page.tsx`, `app/progress/page.tsx`, `app/listening/[id]/page.tsx`, plus the two other callers of `pickNextStep` (`app/reading/[id]/page.tsx`, `app/chat/[id]/recap/page.tsx`).
+- [x] `pickNextStep` per D7. The existing "last was a reading" tests change, since a listening now follows a reading
+- [x] Next-step card: "Listen to a dialogue: <topic>" and "Finish your listening: <title>"
+- [x] Recap on a graded listening: question score, dictation score if done, words saved, "Next"
+- [x] Home gets a "Listen to a dialogue" link; home and `/progress` count listenings
 
 Check: `npm test` passes; in the browser, conversation → reading → listening → conversation, each through the "Next" button.
 

@@ -23,6 +23,7 @@ async function ProgressContent() {
   const tiles = [
     { label: "Conversations", value: counts.conversations, href: "/conversations" },
     { label: "Readings", value: counts.readings, href: "/reading" },
+    { label: "Listenings", value: counts.listenings, href: "/listening" },
     { label: "Words saved", value: counts.words, href: "/vocabulary" },
     { label: "Mistakes", value: counts.mistakes, href: "/mistakes" },
   ];
@@ -41,7 +42,7 @@ async function ProgressContent() {
           {level ? "Change" : "Pick a level"}
         </Link>
       </p>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="flex flex-col rounded-lg border border-line bg-surface px-4 py-3 hover:bg-accent-soft">

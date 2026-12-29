@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import type { NextStep } from "@/lib/next-step";
 import { getScenario } from "@/lib/prompts";
 import { startConversation } from "./actions";
+import { createListening } from "./listening/actions";
 import { createReading } from "./reading/actions";
 
 const button = "self-start rounded-lg bg-accent px-4 py-2 text-white hover:bg-accent-strong disabled:opacity-40";
@@ -21,7 +22,9 @@ export function NextStepCard({ step }: { step: NextStep }) {
 
 function nextStepTitle(step: NextStep) {
   if (step.kind === "finish-reading") return `Finish your reading: ${step.title}`;
+  if (step.kind === "finish-listening") return `Finish your listening: ${step.title}`;
   if (step.kind === "reading") return `Read a text about ${step.topic}`;
+  if (step.kind === "listening") return `Listen to a dialogue: ${step.topic}`;
   const label = getScenario(step.scenario)?.label ?? step.scenario;
   if (step.mistakesLastTime === 0) return `Talk: ${label}`;
   const mistakes = step.mistakesLastTime === 1 ? "1 mistake" : `${step.mistakesLastTime} mistakes`;
@@ -36,7 +39,19 @@ function NextStepButton({ step }: { step: NextStep }) {
       </Link>
     );
   }
-  if (step.kind === "reading") return <ReadingButton topic={step.topic} />;
+  if (step.kind === "finish-listening") {
+    return (
+      <Link href={`/listening/${step.listeningId}`} className={button}>
+        Open the dialogue
+      </Link>
+    );
+  }
+  if (step.kind === "reading") {
+    return <CreateButton create={createReading} topic={step.topic} label="Start reading" pendingLabel="Writing a text…" />;
+  }
+  if (step.kind === "listening") {
+    return <CreateButton create={createListening} topic={step.topic} label="Start listening" pendingLabel="Writing a dialogue…" />;
+  }
   return (
     <form action={startConversation} className="flex">
       <button name="scenario" value={step.scenario} className={button}>
@@ -46,8 +61,18 @@ function NextStepButton({ step }: { step: NextStep }) {
   );
 }
 
-function ReadingButton({ topic }: { topic: string }) {
-  const [state, action, pending] = useActionState(createReading, null);
+function CreateButton({
+  create,
+  topic,
+  label,
+  pendingLabel,
+}: {
+  create: typeof createReading;
+  topic: string;
+  label: string;
+  pendingLabel: string;
+}) {
+  const [state, action, pending] = useActionState(create, null);
 
   return (
     <form action={action} className="flex flex-col gap-3">
@@ -57,7 +82,7 @@ function ReadingButton({ topic }: { topic: string }) {
         </p>
       )}
       <button name="topic" value={topic} disabled={pending} className={button}>
-        {pending ? "Writing a text…" : "Start reading"}
+        {pending ? pendingLabel : label}
       </button>
     </form>
   );

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCounts, getNextStepFacts, hasLevel } from "@/lib/db";
 import { pickNextStep } from "@/lib/next-step";
-import { getScenario, readingTopics, scenarios } from "@/lib/prompts";
+import { getScenario, listeningTopics, readingTopics, scenarios } from "@/lib/prompts";
 import { startConversation, startFreeChat } from "./actions";
 import { LevelButtons } from "./level/level-buttons";
 import { NextStepCard } from "./next-step-card";
@@ -30,6 +30,7 @@ async function HomeContent() {
     facts,
     scenarios.map((s) => s.id),
     readingTopics,
+    listeningTopics,
   );
   const latest = facts.conversation;
   const counts = await getCounts();
@@ -68,9 +69,12 @@ async function HomeContent() {
         <Link href="/reading" className={smallLink}>
           Read a text
         </Link>
+        <Link href="/listening" className={smallLink}>
+          Listen to a dialogue
+        </Link>
       </form>
       <Link href="/progress" className="self-start text-sm text-muted hover:text-ink hover:underline">
-        Conversations {counts.conversations} · Readings {counts.readings} · Words {counts.words} · Mistakes {counts.mistakes}
+        Conversations {counts.conversations} · Readings {counts.readings} · Listenings {counts.listenings} · Words {counts.words} · Mistakes {counts.mistakes}
       </Link>
     </>
   );

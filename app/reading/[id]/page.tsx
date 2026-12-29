@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { NextStepCard } from "@/app/next-step-card";
 import { db, getNextStepFacts } from "@/lib/db";
 import { pickNextStep } from "@/lib/next-step";
-import { readingTopics, scenarios } from "@/lib/prompts";
+import { listeningTopics, readingTopics, scenarios } from "@/lib/prompts";
 import { readingAnswers, readings, vocabulary } from "@/lib/schema";
 import { Graded, Questions } from "./questions";
 import { ReadingText } from "./reading-text";
@@ -68,6 +68,7 @@ async function Recap({ correct, total, words }: { correct: number; total: number
     await getNextStepFacts(),
     scenarios.map((s) => s.id),
     readingTopics,
+    listeningTopics,
   );
 
   return (
